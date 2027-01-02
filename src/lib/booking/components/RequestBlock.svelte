@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
@@ -12,6 +11,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { GigContact } from "#lib/contact/contact.types.js";
+  import { enhance } from "#lib/enhance.js";
   import type { GigRequest } from "#lib/gig/gig.types.js";
   import { followUpState, lastDay } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";

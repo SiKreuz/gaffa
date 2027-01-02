@@ -1,8 +1,10 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect, spyOn, within } from "storybook/test";
 
+  import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import CalendarSubscription from "./CalendarSubscription.svelte";
@@ -98,5 +100,17 @@
     await expect(await canvas.findByRole("status")).toHaveTextContent(en.copied);
     await userEvent.click(canvas.getByRole("button", { name: en.resetLink }));
     await expect(canvas.getByRole("dialog")).toHaveTextContent(en.resetConfirm);
+  }}
+/>
+
+<Story
+  name="NotSaved"
+  args={{ feedUrl: null }}
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.createLink }));
+    await expect(await canvas.findByText(getIntlayer("SaveFailed", "de").notSaved)).toBeVisible();
   }}
 />

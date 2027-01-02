@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
@@ -8,6 +7,9 @@
   import Switch from "@gaffa/ui/Switch.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { failureMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
@@ -51,6 +53,7 @@
 
   let pending = $state(false);
   let error = $state<string | null>(null);
+  let failure = $state<SaveFailure | null>(null);
 
   const memberIds = $derived(members.map((member) => member.id));
   const named = $derived(namedPeople(people, gigs));
@@ -70,10 +73,17 @@
       ? $content.shares({ count, cut })
       : $content.equalShares({ count, amount: format.amount(each), cut });
   });
+
+  function setOpen(value: boolean) {
+    open = value;
+    if (!value) {
+      failure = null;
+    }
+  }
 </script>
 
 <Dialog
-  bind:open
+  bind:open={() => open, setOpen}
   title={scope === "tour" ? $content.titleTour.value : $content.titleGig.value}
   size="md"
 >
@@ -81,17 +91,20 @@
     method="POST"
     action="?/settle"
     class="flex flex-col gap-5"
-    {@attach enhance(() => {
-      pending = true;
-      return async ({ result, update }) => {
-        await update({ reset: false });
-        pending = false;
-        error = result.type === "failure" ? failureMessage(result.data) : null;
-        if (result.type === "success") {
-          open = false;
-        }
-      };
-    })}
+    {@attach enhance(
+      () => {
+        pending = true;
+        return async ({ result, update }) => {
+          await update({ reset: false });
+          pending = false;
+          error = result.type === "failure" ? failureMessage(result.data) : null;
+          if (result.type === "success") {
+            open = false;
+          }
+        };
+      },
+      { onfailure: (next) => (failure = next) },
+    )}
   >
     <input type="hidden" name="played" value={posted} />
     {#if error}
@@ -143,8 +156,9 @@
     {/if}
     <p class="text-sm tabular-nums">{summaryLine}</p>
     <p class="text-sm text-muted">{$content.lockHint}</p>
+    <SaveFailed {failure} />
     <div class="flex justify-end gap-2">
-      <Button onclick={() => (open = false)}>{$content.cancel}</Button>
+      <Button onclick={() => setOpen(false)}>{$content.cancel}</Button>
       <Button type="submit" variant="primary" loading={pending}>{$content.settle}</Button>
     </div>
   </form>

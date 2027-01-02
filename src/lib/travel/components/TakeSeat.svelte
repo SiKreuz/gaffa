@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -7,6 +6,7 @@
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { CarId } from "#lib/ids.js";
 
   import type { SeatChoice } from "../seats";

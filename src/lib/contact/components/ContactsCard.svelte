@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -10,6 +9,7 @@
   import { Mail, Phone, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { useLocale } from "#lib/i18n/context.js";
   import type { ContactId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -35,6 +35,7 @@
   const assigned = $derived(new Set(contacts.map((contact) => contact.id)));
   const open = $derived(choices.filter((contact) => !assigned.has(contact.id)));
   let picked: ContactId | null = $state(null);
+  let assigning = $state(false);
 </script>
 
 <Card as="section" padding="lg" class="flex flex-col gap-4">
@@ -82,16 +83,20 @@
     <form
       method="POST"
       action="?/assignContact"
-      {@attach enhance(() => async ({ result, update }) => {
-        await update();
-        if (result.type === "success") picked = null;
+      {@attach enhance(() => {
+        assigning = true;
+        return async ({ result, update }) => {
+          await update();
+          assigning = false;
+          if (result.type === "success") picked = null;
+        };
       })}
       class="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end"
     >
       <Field label={$content.pick} error={errors.contactId} class="sm:flex-1">
         <ContactPicker contacts={open} name="contactId" bind:value={picked} />
       </Field>
-      <Button type="submit" variant="primary">{$content.assign}</Button>
+      <Button type="submit" variant="primary" loading={assigning}>{$content.assign}</Button>
     </form>
     {#if contacts.length > 0}
       <p class="text-xs text-muted">{$content.removeHint}</p>

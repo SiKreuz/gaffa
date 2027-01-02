@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import { Check, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
+
+  import { enhance } from "#lib/enhance.js";
 
   let { open, errors }: { open: number; errors: Record<string, string> } = $props();
 

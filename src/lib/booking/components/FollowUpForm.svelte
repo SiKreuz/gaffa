@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import { followUpInWeeks, followUpWeeks } from "../booking";

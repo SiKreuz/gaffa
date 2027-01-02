@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import Field from "@gaffa/ui/Field.svelte";
@@ -11,6 +10,7 @@
 
   import type { ActSummary } from "#lib/act/act.types.js";
   import ActPicker from "#lib/act/components/ActPicker.svelte";
+  import { enhance } from "#lib/enhance.js";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import type { ActId, FestivalId, VenueId } from "#lib/ids.js";
@@ -41,6 +41,7 @@
   let pickedVenue: VenueId | null = $state(null);
   let pickedAct: ActId | null = $state(null);
   let pickedFestival: FestivalId | null = $state(null);
+  let assigning = $state(false);
   const taken = $derived(new Set(assignments.map((owner) => `${owner.kind}-${owner.id}`)));
   const free = <Entry extends { id: ContactOwner["id"] }>(
     list: Entry[],
@@ -88,9 +89,13 @@
     <form
       method="POST"
       action="?/assign"
-      {@attach enhance(() => async ({ result, update }) => {
-        await update();
-        if (result.type === "success") clearPicks();
+      {@attach enhance(() => {
+        assigning = true;
+        return async ({ result, update }) => {
+          await update();
+          assigning = false;
+          if (result.type === "success") clearPicks();
+        };
       })}
       class="flex flex-col gap-3 border-t border-border pt-4"
     >
@@ -120,7 +125,7 @@
             <VenuePicker venues={free(venues, "venue")} name="ownerId" bind:value={pickedVenue} />
           </Field>
         {/if}
-        <Button type="submit" variant="primary">{$content.assign}</Button>
+        <Button type="submit" variant="primary" loading={assigning}>{$content.assign}</Button>
       </div>
     </form>
   {/if}

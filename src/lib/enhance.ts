@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- the one place that wraps it (ADR-0054)
 import { enhance as enhanceForm } from "$app/forms";
 import type { ActionResult, SubmitFunction } from "$app/forms";
 import { tick } from "svelte";

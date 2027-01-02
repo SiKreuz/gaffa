@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
@@ -9,6 +8,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import { enhance } from "#lib/enhance.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { kindTone } from "../attachment";

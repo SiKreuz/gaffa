@@ -1,7 +1,8 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect, within } from "storybook/test";
+  import { expect, waitFor, within } from "storybook/test";
 
   import { formatter } from "#lib/format.js";
   import { buildMember } from "#lib/testing/fixtures.js";
@@ -270,5 +271,18 @@
       "true",
     );
     await expect(canvas.getByRole("button", { name: en.done })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotSavedTakesTheAnswerBack"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const yesButton = canvas.getByRole("button", { name: de.rsvpAnswer.yes });
+    await userEvent.click(yesButton);
+    await waitFor(() => expect(yesButton).toHaveAttribute("aria-pressed", "false"));
+    await expect(canvas.getByRole("button", answersButton(1))).toBeVisible();
   }}
 />

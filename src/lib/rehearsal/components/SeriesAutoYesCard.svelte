@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Card from "@gaffa/ui/Card.svelte";
   import CardHeader from "@gaffa/ui/CardHeader.svelte";
   import IconTile from "@gaffa/ui/IconTile.svelte";
@@ -7,6 +6,8 @@
   import Switch from "@gaffa/ui/Switch.svelte";
   import { Repeat } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
+
+  import { enhance } from "#lib/enhance.js";
 
   import type { RehearsalSeriesSummary } from "../rehearsal.types";
 
@@ -39,13 +40,17 @@
           <form
             method="POST"
             action="?/autoYes"
-            {@attach enhance(({ formElement }) => async ({ result, update }) => {
-              await update({ reset: false });
-              const toggle = formElement.elements.namedItem("on");
-              if (result.type !== "success" && toggle instanceof HTMLInputElement) {
-                toggle.checked = entry.autoYes;
-              }
-            })}
+            {@attach enhance(
+              ({ formElement }) =>
+                async ({ result, update }) => {
+                  await update({ reset: false });
+                  const toggle = formElement.elements.namedItem("on");
+                  if (result.type !== "success" && toggle instanceof HTMLInputElement) {
+                    toggle.checked = entry.autoYes;
+                  }
+                },
+              { repeat: true },
+            )}
           >
             <input type="hidden" name="id" value={entry.id} />
             <Switch

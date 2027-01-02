@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { button } from "@gaffa/ui/button.js";
   import Button from "@gaffa/ui/Button.svelte";
@@ -10,6 +9,7 @@
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { ValidationMessage } from "#lib/forms.js";
 
   import { brandImageAccept, logoProblem } from "../logo";
@@ -58,9 +58,12 @@
   method="POST"
   action="?/{kind}"
   enctype="multipart/form-data"
-  {@attach enhance(() => {
-    problem = undefined;
-  })}
+  {@attach enhance(
+    () => {
+      problem = undefined;
+    },
+    { repeat: true },
+  )}
 >
   <fieldset class="flex flex-col gap-2">
     <Label as="legend" class="mb-2">{text.label}</Label>

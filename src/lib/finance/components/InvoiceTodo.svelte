@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import { resolve } from "$app/paths";
   import Card from "@gaffa/ui/Card.svelte";
@@ -11,6 +10,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import { enhance } from "#lib/enhance.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import { checkKinds, doneOnceTicked, stampOf } from "../checks";

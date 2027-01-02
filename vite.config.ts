@@ -7,6 +7,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
+import { enhanceRoot, fakerRoot } from "./scripts/restrictedImports";
+
 const generated = [
   { auto: true },
   "!.svelte-kit/**",
@@ -21,11 +23,6 @@ const generated = [
   "!.intlayer/**",
   "!.intlayer",
 ];
-
-const fakerRoot = {
-  name: "@faker-js/faker",
-  message: "Import @faker-js/faker/locale/en: the root entry loads all of faker's locales.",
-};
 
 export default defineConfig({
   defaultPackage: ".",
@@ -159,7 +156,7 @@ export default defineConfig({
       "eslint/no-restricted-imports": [
         "error",
         {
-          paths: [fakerRoot],
+          paths: [fakerRoot, enhanceRoot],
           patterns: [
             {
               group: ["#lib/server/**", "**/server/**", "./server/**"],

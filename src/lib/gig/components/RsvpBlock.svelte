@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { page } from "$app/state";
   import Button from "@gaffa/ui/Button.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -9,6 +8,7 @@
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
@@ -119,18 +119,21 @@
         method="POST"
         action="?/rsvp"
         class="flex gap-2"
-        {@attach enhance(({ formData }) => {
-          const answer = formData.get("answer");
-          if (answer === "yes" || answer === "no") {
-            answers = withAnswer(answers, { userId, answer });
-          }
-          return async ({ result, update }) => {
-            await update({ reset: false });
-            if (result.type === "failure") {
-              answers = rsvps;
+        {@attach enhance(
+          ({ formData }) => {
+            const answer = formData.get("answer");
+            if (answer === "yes" || answer === "no") {
+              answers = withAnswer(answers, { userId, answer });
             }
-          };
-        })}
+            return async ({ result, update }) => {
+              await update({ reset: false });
+              if (result.type !== "success") {
+                answers = rsvps;
+              }
+            };
+          },
+          { repeat: true },
+        )}
       >
         {#each choices as { answer, icon: Icon } (answer)}
           <Button
@@ -173,19 +176,22 @@
           <form
             method="POST"
             action="?/memberRsvp"
-            {@attach enhance(({ formData }) => {
-              const answer = formData.get("answer");
-              if (isMemberAnswer(answer)) {
-                const answeredBy = member.id === userId ? null : (page.data.user?.name ?? null);
-                answers = withAnswer(answers, { userId: member.id, answer, answeredBy });
-              }
-              return async ({ result, update }) => {
-                await update({ reset: false });
-                if (result.type === "failure") {
-                  answers = rsvps;
+            {@attach enhance(
+              ({ formData }) => {
+                const answer = formData.get("answer");
+                if (isMemberAnswer(answer)) {
+                  const answeredBy = member.id === userId ? null : (page.data.user?.name ?? null);
+                  answers = withAnswer(answers, { userId: member.id, answer, answeredBy });
                 }
-              };
-            })}
+                return async ({ result, update }) => {
+                  await update({ reset: false });
+                  if (result.type !== "success") {
+                    answers = rsvps;
+                  }
+                };
+              },
+              { repeat: true },
+            )}
           >
             <input type="hidden" name="userId" value={member.id} />
             <SegmentedControl label={member.name}>

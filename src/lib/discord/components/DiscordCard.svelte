@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
@@ -16,6 +15,7 @@
 
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import { enhance } from "#lib/enhance.js";
   import { localeNames } from "#lib/i18n/locale.js";
   import type { Settings } from "#lib/settings/settings.types.js";
 
@@ -188,13 +188,16 @@
           method="POST"
           action="?/discordTest"
           class="flex flex-wrap items-center gap-2"
-          {@attach enhance(() => {
-            testState = "sending";
-            return async ({ result, update }) => {
-              await update({ reset: false });
-              testState = result.type === "success" ? "sent" : "failed";
-            };
-          })}
+          {@attach enhance(
+            () => {
+              testState = "sending";
+              return async ({ result, update }) => {
+                await update({ reset: false });
+                testState = result.type === "success" ? "sent" : "failed";
+              };
+            },
+            { onfailure: null },
+          )}
         >
           <Button variant="subtle" onclick={() => (editing = true)}>
             <Pencil />

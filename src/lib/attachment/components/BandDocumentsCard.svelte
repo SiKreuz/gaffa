@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import FileInput from "@gaffa/ui/FileInput.svelte";
@@ -9,6 +8,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import SectionCard from "#lib/components/SectionCard.svelte";
+  import { enhance } from "#lib/enhance.js";
   import type { AttachmentKind } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import type { FormFailure, ValidationMessage } from "#lib/forms.js";

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import IconTile from "@gaffa/ui/IconTile.svelte";
@@ -8,6 +7,9 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { webcalUrl } from "#lib/gig/calendar.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -16,6 +18,7 @@
   const content = useIntlayer("CalendarSubscription");
 
   let copyStatus = $state<"copied" | "copyFailed">();
+  let failure = $state<SaveFailure | null>(null);
   let input = $state<HTMLInputElement>();
 
   async function copy(url: string) {
@@ -36,9 +39,14 @@
     </IconTile>
     <h2 class="font-semibold">{$content.noLinkTitle}</h2>
     <p class="max-w-sm text-sm text-muted">{$content.noLinkText}</p>
-    <form method="POST" action="?/token" {@attach enhance()}>
+    <form
+      method="POST"
+      action="?/token"
+      {@attach enhance(undefined, { onfailure: (next) => (failure = next) })}
+    >
       <Button type="submit" variant="primary">{$content.createLink}</Button>
     </form>
+    <SaveFailed {failure} />
   </Card>
 {:else}
   <Card as="section" padding="md" class="flex flex-col gap-4">
@@ -94,8 +102,13 @@
       <h2 class="font-semibold">{$content.resetTitle}</h2>
       <p class="text-sm text-muted">{$content.resetText}</p>
     </div>
-    <form method="POST" action="?/token" {@attach enhance()}>
+    <form
+      method="POST"
+      action="?/token"
+      {@attach enhance(undefined, { onfailure: (next) => (failure = next) })}
+    >
       <ConfirmButton label={$content.resetLink} message={$content.resetConfirm} />
     </form>
+    <SaveFailed {failure} />
   </section>
 {/if}

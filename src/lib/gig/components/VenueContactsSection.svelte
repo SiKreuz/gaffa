@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
+  import type { SubmitFunction } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -16,6 +16,7 @@
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import { belongsTo, roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+  import { enhance } from "#lib/enhance.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { contactIdSchema } from "#lib/ids.js";
@@ -49,6 +50,17 @@
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
   let pickedId: ContactId | null = $state(null);
+  let linking: ContactId | "new" | null = $state(null);
+
+  const linkContact =
+    (which: ContactId | "new"): SubmitFunction =>
+    () => {
+      linking = which;
+      return async ({ update }) => {
+        await update({ reset: which === "new" });
+        linking = null;
+      };
+    };
 
   const fromHeadliner = (contact: ContactSummary) =>
     headliner !== null && belongsTo(contact, { kind: "act", id: headliner.id });
@@ -183,18 +195,15 @@
           <form
             method="POST"
             action="?/linkContact"
-            {@attach enhance(
-              () =>
-                ({ update }) =>
-                  update({ reset: false }),
-            )}
+            {@attach enhance(linkContact(link.contact.id))}
             class="flex flex-col gap-2 sm:flex-row sm:items-center"
           >
             <input type="hidden" name="contactId" value={link.contact.id} />
             <div class="flex-1">
               <RolesInput roles={link.roles} labelledBy="{uid}-{link.contact.id}" />
             </div>
-            <Button type="submit">{$content.saveRoles}</Button>
+            <Button type="submit" loading={linking === link.contact.id}>{$content.saveRoles}</Button
+            >
           </form>
         </div>
       {/each}
@@ -202,7 +211,7 @@
         <form
           method="POST"
           action="?/linkContact"
-          {@attach enhance()}
+          {@attach enhance(linkContact("new"))}
           class="flex flex-col gap-2 sm:flex-row sm:items-center"
         >
           <Select
@@ -220,7 +229,7 @@
             {/each}
           </Select>
           {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
-          <Button type="submit"><Plus /> {$content.link}</Button>
+          <Button type="submit" loading={linking === "new"}><Plus /> {$content.link}</Button>
         </form>
         {#if errors.contactId}<Message tone="danger">{errors.contactId}</Message>{/if}
         <p class="text-xs text-muted">

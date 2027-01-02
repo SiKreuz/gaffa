@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import IconTile from "@gaffa/ui/IconTile.svelte";
   import { PlugZap } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
+
+  import { enhance } from "#lib/enhance.js";
 
   import type { Consent } from "../oauth.types";
 

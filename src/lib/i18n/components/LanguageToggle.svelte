@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { localeNames, locales } from "#lib/i18n/locale.js";
 
@@ -16,7 +16,7 @@
   const locale = useLocale();
 </script>
 
-<form method="POST" action={resolve("/locale")} {@attach enhance()}>
+<form method="POST" action={resolve("/locale")} {@attach enhance(undefined, { repeat: true })}>
   <input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
   <SegmentedControl label={$content.label} {tone}>
     {#each locales as code (code)}
