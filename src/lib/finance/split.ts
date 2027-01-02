@@ -192,7 +192,7 @@ export function playedGig(
     id,
     engineerId,
     engineerShare,
-    played: engineerId === null ? band : [...band, engineerId],
+    played: engineerId === null ? band : [...new Set([...band, engineerId])],
     former: [...former],
   };
 }

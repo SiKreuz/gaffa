@@ -1,5 +1,5 @@
 import { listTourGigs } from "#lib/gig/server/gig.service.js";
-import { removedYesSayers } from "#lib/gig/server/rsvp.service.js";
+import { formerPlayers } from "#lib/gig/server/rsvp.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
@@ -29,11 +29,11 @@ export async function getTourBooks(db: Db, tourId: TourId): Promise<TourBooks> {
     settlement: getSettlement(db, { tourId }),
   });
   const gigIds = gigs.map((gig) => gig.id);
-  const [booked, removed] = await Promise.all([bookedOn(db, gigIds), removedYesSayers(db, gigIds)]);
+  const [booked, former] = await Promise.all([bookedOn(db, gigIds), formerPlayers(db, gigIds)]);
   const counted = gigs.filter((gig) => gig.basics.status === "confirmed" || booked.has(gig.id));
   return tourBooksSchema.parse({
     gigs: counted.map((gig) => ({
-      ...playedGig(gig, members, gig.basics.status === "confirmed", removed.get(gig.id) ?? []),
+      ...playedGig(gig, members, gig.basics.status === "confirmed", former.get(gig.id) ?? []),
       title: gig.basics.title,
       date: gig.basics.date,
       confirmed: gig.basics.status === "confirmed",

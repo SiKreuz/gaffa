@@ -4,7 +4,7 @@ import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
-import { hasMember, removedMemberNames } from "#lib/user/server/user.service.js";
+import { hasMember, formerMemberNames } from "#lib/user/server/user.service.js";
 
 import { isClosed } from "../status";
 
@@ -37,30 +37,60 @@ export function answerGig(
   });
 }
 
-type RemovedMember = { id: UserId; name: string };
+type FormerPlayer = { id: UserId; name: string };
 
-export async function removedYesSayers(
-  db: Reader,
-  gigIds: readonly GigId[],
-): Promise<Map<GigId, RemovedMember[]>> {
+async function removedEngineers(db: Reader, gigIds: readonly GigId[]) {
+  const gigs = await db.orm.Gig.where((gig) => gig.id.in([...gigIds]))
+    .select("id")
+    .include("soundEngineer", (engineer) =>
+      engineer.where((user) => user.deletedAt.isNotNull()).select("id", "name"),
+    )
+    .all();
+  return gigs.flatMap(({ id, soundEngineer }) =>
+    soundEngineer === null
+      ? []
+      : [
+          {
+            gigId: gigIdSchema.parse(id),
+            id: userIdSchema.parse(soundEngineer.id),
+            name: soundEngineer.name,
+          },
+        ],
+  );
+}
+
+async function formerYesSayers(db: Reader, gigIds: readonly GigId[]) {
   const rows = await db.orm.GigRsvp.where((rsvp) => rsvp.gigId.in([...gigIds]))
     .where({ answer: "yes" })
     .select("gigId", "userId")
     .all();
-  const names = await removedMemberNames(
+  const names = await formerMemberNames(
     db,
     rows.map((row) => userIdSchema.parse(row.userId)),
   );
-  const removed = new Map<GigId, RemovedMember[]>();
-  for (const row of rows) {
+  return rows.flatMap((row) => {
     const id = userIdSchema.parse(row.userId);
     const name = names.get(id);
-    if (name !== undefined) {
-      const gigId = gigIdSchema.parse(row.gigId);
-      removed.set(gigId, [...(removed.get(gigId) ?? []), { id, name }]);
+    return name === undefined ? [] : [{ gigId: gigIdSchema.parse(row.gigId), id, name }];
+  });
+}
+
+export async function formerPlayers(
+  db: Reader,
+  gigIds: readonly GigId[],
+): Promise<Map<GigId, FormerPlayer[]>> {
+  const [players, engineers] = await Promise.all([
+    formerYesSayers(db, gigIds),
+    removedEngineers(db, gigIds),
+  ]);
+  const former = new Map<GigId, FormerPlayer[]>();
+  for (const { gigId, id, name } of [...players, ...engineers]) {
+    const known = former.get(gigId) ?? [];
+    if (!known.some((person) => person.id === id)) {
+      former.set(gigId, [...known, { id, name }]);
     }
   }
-  return removed;
+  return former;
 }
 
 export function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<"cleared" | "closed"> {

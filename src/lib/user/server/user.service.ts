@@ -151,14 +151,13 @@ export async function memberIds(tx: Tx, ids: readonly UserId[]): Promise<Set<Use
   return new Set(users.map((user) => userIdSchema.parse(user.id)));
 }
 
-export async function removedMemberNames(
+export async function formerMemberNames(
   db: Reader,
   ids: readonly UserId[],
 ): Promise<Map<UserId, string>> {
   const users = await withDeleted(db)
     .where((user) => user.id.in([...new Set(ids)]))
-    .where((user) => user.deletedAt.isNotNull())
-    .where({ crew: false })
+    .where((user) => or(user.deletedAt.isNotNull(), user.crew.eq(true)))
     .select("id", "name")
     .all();
   return new Map(users.map((user) => [userIdSchema.parse(user.id), user.name]));

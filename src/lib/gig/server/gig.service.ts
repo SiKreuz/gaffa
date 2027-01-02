@@ -1,3 +1,5 @@
+import { or } from "@prisma/orm-sqlite/orm-client";
+
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { booksLocked, isSettled } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
@@ -160,7 +162,9 @@ export function withDetail(db: Reader) {
     .include("backline")
     .include("presaleLinks")
     .include("soundEngineer", (engineer) =>
-      engineer.select("id", "name", "email", "avatarUpdatedAt"),
+      engineer
+        .where((user) => or(user.deletedAt.isNull(), user.deletedAt.isNotNull()))
+        .select("id", "name", "email", "avatarUpdatedAt", "deletedAt"),
     )
     .include("closedBy", (user) => user.select("name"))
     .include("requestedBy", (user) => user.select("name"))

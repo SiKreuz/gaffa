@@ -1,6 +1,8 @@
 import { describe, expect } from "vitest";
 
+import { setEngineerShare } from "#lib/finance/server/engineerShare.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { buildBacklineItemInput, buildTechInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -81,6 +83,34 @@ describe("tech service", () => {
 
     expect(saved).toBe(true);
     expect(gig?.tech.soundEngineer?.id).toBe(crew.id);
+  });
+
+  test("still names an engineer whose account was removed and keeps them on save", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await setEngineerShare(db, id, 120);
+    await transaction(db, (tx) =>
+      tx.orm.User.where({ id: crew.id }).updateFirst({ avatarUpdatedAt: now(), deletedAt: now() }),
+    );
+
+    const before = await getGig(db, id);
+
+    expect(before?.tech.soundEngineer?.id).toBe(crew.id);
+
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.tech.soundEngineer).toStrictEqual({
+      id: crew.id,
+      name: crew.name,
+      avatarVersion: null,
+    });
+    expect(gig?.engineerShare).toBe(120);
   });
 
   test("refuses a sound engineer who is not crew", async ({ db, insertGig, insertUser }) => {

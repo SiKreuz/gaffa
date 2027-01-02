@@ -33,6 +33,24 @@ describe("a removed member who said yes", () => {
     });
   });
 
+  test("is listed once when they also mixed the gig", () => {
+    const rsvps = [{ userId: simon, answer: "yes" as const }];
+
+    const { played } = playedGig(
+      {
+        id: fakeId("gig"),
+        rsvps,
+        tech: { soundEngineer: removed, houseEngineer: false },
+        engineerShare: null,
+      },
+      [{ id: simon }],
+      true,
+      [removed],
+    );
+
+    expect(played).toStrictEqual([simon, removed.id]);
+  });
+
   test("is offered on that gig", () => {
     const gig = { id: fakeId("gig"), engineerId: tobi, played: [], former: [removed] };
 
