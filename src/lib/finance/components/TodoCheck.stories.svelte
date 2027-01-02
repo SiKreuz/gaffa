@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn, waitFor } from "storybook/test";
 
-  import { setActionResult } from "#lib/testing/forms.js";
+  import { holdActions, setActionResult } from "#lib/testing/forms.js";
   import { fakeId } from "#lib/testing/ids.js";
 
   import TodoCheck from "./TodoCheck.svelte";
@@ -111,6 +111,23 @@
 
     await waitFor(() => expect(box).not.toBeChecked());
     await expect(args.onresult).toHaveBeenCalledWith("");
+  }}
+/>
+
+<Story
+  name="TwoFailedTicksShowTheStoredState"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: "" } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const { sent, release } = holdActions();
+    const box = canvas.getByRole("checkbox", { name: label });
+    await userEvent.click(box);
+    await userEvent.click(box);
+    await expect(sent).toHaveLength(2);
+    await userEvent.click(box);
+    release();
+    await waitFor(() => expect(box).not.toBeChecked());
   }}
 />
 

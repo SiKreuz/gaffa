@@ -110,7 +110,6 @@
     {#if error}
       <Message tone="danger">{error}</Message>
     {/if}
-    <SaveFailed {failure} />
     {#if scope === "tour"}
       <p class="text-sm font-medium">{$content.whoPlayed}</p>
     {/if}
@@ -157,6 +156,7 @@
     {/if}
     <p class="text-sm tabular-nums">{summaryLine}</p>
     <p class="text-sm text-muted">{$content.lockHint}</p>
+    <SaveFailed {failure} />
     <div class="flex justify-end gap-2">
       <Button onclick={() => setOpen(false)}>{$content.cancel}</Button>
       <Button type="submit" variant="primary" loading={pending}>{$content.settle}</Button>

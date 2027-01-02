@@ -34,12 +34,12 @@
         onresult?.(announced(on));
       } else {
         onresult?.("");
-        const box = formElement.elements.namedItem("on");
-        if (box instanceof HTMLInputElement) {
-          box.checked = !on;
-        }
       }
       await update({ reset: false, navigate: false });
+      const box = formElement.elements.namedItem("on");
+      if (result.type !== "success" && box instanceof HTMLInputElement) {
+        box.checked = checked;
+      }
       restoreFocus();
     };
   };
