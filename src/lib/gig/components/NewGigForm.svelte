@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { defaultFollowUpWeeks, newDateRow } from "#lib/booking/booking.js";
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
   import DealTerms from "#lib/deal/components/DealTerms.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import type { RequestTarget } from "#lib/enums.js";
   import { todayIso } from "#lib/format.js";
   import type { FormFailure } from "#lib/forms.js";
@@ -59,6 +61,7 @@
   let weeks = $state<number>(defaultFollowUpWeeks);
   let chosenAnswerBy: string | null = $state(null);
   let pending = $state(false);
+  let failure = $state<SaveFailure | null>(null);
   let createdActs: Created<ActId>[] = $state([]);
   let createdVenues: Created<VenueId>[] = $state([]);
 
@@ -81,13 +84,16 @@
 <form
   method="POST"
   class="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
-  {@attach enhance(() => {
-    pending = true;
-    return async ({ update }) => {
-      await update({ reset: false });
-      pending = false;
-    };
-  })}
+  {@attach enhance(
+    () => {
+      pending = true;
+      return async ({ update }) => {
+        await update({ reset: false });
+        pending = false;
+      };
+    },
+    { onfailure: (next) => (failure = next) },
+  )}
 >
   <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
     <NewGigStagePicker {stage} onchange={setStage} />
@@ -148,6 +154,7 @@
     {#if errors._}
       <Message tone="danger">{errors._}</Message>
     {/if}
+    <SaveFailed {failure} />
     <div class="flex flex-wrap justify-end gap-2">
       {#if cancelHref}
         <Button href={cancelHref}>{$content.cancel}</Button>

@@ -10,6 +10,7 @@
   import { hiddenValue, posted, shownDate } from "#lib/testing/dom.js";
   import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildContact, buildVenue } from "#lib/testing/fixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
   import { fakeId } from "#lib/testing/ids.js";
 
   import NewGigForm from "./NewGigForm.svelte";
@@ -83,6 +84,20 @@
     await expect(canvas.getByLabelText(when.tour)).toBeVisible();
     await expect(canvas.queryByText(weeks.followUp)).toBeNull();
     await expect(canvas.getByRole("button", { name: de.createOffers({ count: 1 }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Failed save keeps the date"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const date = canvas.getByLabelText(dates.dateLabel({ number: 1 }));
+    await userEvent.type(date, gigDate);
+    await userEvent.click(canvas.getByRole("button", { name: de.createOffers({ count: 1 }) }));
+    await expect(await canvas.findByText(getIntlayer("SaveFailed", "de").notSaved)).toBeVisible();
+    await expect(date).toHaveValue(shownDate(gigDate));
   }}
 />
 
