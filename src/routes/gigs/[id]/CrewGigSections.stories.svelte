@@ -4,10 +4,10 @@
   import { expect, within } from "storybook/test";
 
   import { buildCrewGig } from "#lib/testing/crewFixtures.js";
+  import { buildCrewPage } from "#lib/testing/crewPageFixtures.js";
   import { buildCar, buildGigAccommodation } from "#lib/testing/fixtures.js";
   import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
-  import { asRole, buildAuthUser } from "#lib/testing/roles.js";
-  import { buildBranding } from "#lib/testing/settingsFixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import CrewGigSections from "./CrewGigSections.svelte";
 
@@ -29,21 +29,7 @@
     title: "Gig/CrewGigSections",
     component: CrewGigSections,
     args: {
-      data: {
-        view: "crew",
-        gig,
-        setlist: [],
-        members: [],
-        files: [],
-        entries: [],
-        user: buildAuthUser("crew"),
-        locale: "de",
-        overdueTasks: 0,
-        dueFollowUps: 0,
-        discordReminder: null,
-        branding: buildBranding(),
-        accountUrl: null,
-      },
+      data: buildCrewPage(gig),
       form: null,
     },
     parameters: asRole("crew"),

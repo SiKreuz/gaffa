@@ -5,8 +5,11 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
+  import { festivalLabel } from "#lib/festival/festival.js";
   import { timeNow, todayIso } from "#lib/format.js";
+  import GigAttendance from "#lib/gig/components/GigAttendance.svelte";
   import GigDateTile from "#lib/gig/components/GigDateTile.svelte";
+  import GigNote from "#lib/gig/components/GigNote.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import { nextUp } from "#lib/gig/daysheet.js";
   import { displayStatus } from "#lib/gig/status.js";
@@ -47,6 +50,9 @@
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <StatusChip status={displayStatus(gig.basics, today)} />
           <PageTitle>{gig.basics.title}</PageTitle>
+          {#if gig.festival}
+            <span class="text-muted">{$content.atFestival} {festivalLabel(gig.festival)}</span>
+          {/if}
           {#if gig.venue}
             <span class="text-muted">
               {gig.venue.name}{gig.venue.city ? `, ${gig.venue.city}` : ""}
@@ -64,6 +70,9 @@
         contact={callable}
       />
     {/if}
+
+    <GigAttendance members={data.members} answers={gig.answers} />
+    <GigNote notes={gig.basics.notes} />
 
     <CrewGigSections {data} {form} />
   </div>

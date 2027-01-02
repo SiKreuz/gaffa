@@ -45,6 +45,7 @@
   const content = useIntlayer("VenueContactsSection");
   const uid = $props.id();
 
+  const crewNotes = $derived(allowed("band") ? "" : (venue?.notes ?? ""));
   const mapsUrl = $derived(
     venue ? mapsSearchUrl([venue.name, postalAddress(venue)].filter(Boolean).join(", ")) : "",
   );
@@ -143,7 +144,7 @@
             </Link>
           {/if}
         </div>
-        {#if venue.capacity || venue.stage || venue.loadIn || venue.website}
+        {#if venue.capacity || venue.stage || venue.loadIn || venue.website || crewNotes}
           <FactList>
             {#if venue.capacity}<Fact label={$content.capacity}>{venue.capacity}</Fact>{/if}
             {#if venue.stage}<Fact label={$content.stage}>{venue.stage}</Fact>{/if}
@@ -160,6 +161,7 @@
               </Fact>
             {/if}
             {#if venue.loadIn}<Fact label={$content.loadIn} wide>{venue.loadIn}</Fact>{/if}
+            {#if crewNotes}<Fact label={$content.notes} wide>{crewNotes}</Fact>{/if}
           </FactList>
         {/if}
       {/if}

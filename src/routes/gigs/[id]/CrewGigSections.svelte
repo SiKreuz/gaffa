@@ -59,7 +59,7 @@
     <AccommodationSection
       accommodation={gig.accommodation}
       coming={gig.coming}
-      members={data.members}
+      members={data.people}
       userId={data.user?.id}
       errors={sectionErrors(form, "accommodation")}
     />
@@ -77,7 +77,7 @@
     <CrewTravelSection
       travel={gig.travel}
       venue={gig.venue}
-      members={data.members}
+      members={data.people}
       coming={gig.coming}
       userId={data.user?.id}
       errors={sectionErrors(form, "travel")}

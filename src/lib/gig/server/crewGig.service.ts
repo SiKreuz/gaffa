@@ -2,9 +2,10 @@ import type { GigId, TourId, UserId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
 import type { Reader } from "#lib/server/db.js";
 
-import { crewGigSchema } from "../crewGig.types";
-import type { CrewGig, CrewGigSummary } from "../crewGig.types";
+import { crewGigSchema, daySheetGigSchema } from "../crewGig.types";
+import type { CrewGig, CrewGigSummary, DaySheetGig } from "../crewGig.types";
 import { byDateAndTitle } from "../gig";
+import type { GigDetail } from "../gig.types";
 import { toCrewGigSummary } from "./crewGig.mapper";
 import { getGig } from "./gig.service";
 import { mixedGigs } from "./mixedGigs";
@@ -44,17 +45,23 @@ export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigS
   return rows.map((row) => toCrewGigSummary(row, userId)).toSorted(byDateAndTitle);
 }
 
-export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
-  const gig = await getGig(db, id);
-  if (gig === undefined) {
-    return undefined;
-  }
+function withoutMoney(gig: GigDetail) {
   const noDriveHome = { returnKm: null, returnMin: null };
-  return crewGigSchema.parse({
+  return {
     ...gig,
     lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
     hospitality: { ...gig.hospitality, buyout: null },
     travel: gig.tourLeg?.returnsHome === true ? gig.travel : { ...gig.travel, ...noDriveHome },
     coming: comingIds(gig.rsvps, gig.tech.soundEngineer),
-  });
+  };
+}
+
+export async function getDaySheetGig(db: Reader, id: GigId): Promise<DaySheetGig | undefined> {
+  const gig = await getGig(db, id);
+  return gig && daySheetGigSchema.parse(withoutMoney(gig));
+}
+
+export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
+  const gig = await getGig(db, id);
+  return gig && crewGigSchema.parse({ ...withoutMoney(gig), answers: gig.rsvps });
 }
