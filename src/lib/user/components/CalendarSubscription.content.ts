@@ -4,6 +4,14 @@ import type { Dictionary } from "intlayer";
 export default {
   key: "CalendarSubscription",
   content: {
+    intro: t({
+      de: "Deine Gigs und Proben automatisch in deinem Kalender – mit Ort, Adresse und Zeitplan. Enthält Gigs und Proben, für die du zugesagt hast. Änderungen kommen beim nächsten Abgleich an.",
+      en: "Your gigs and rehearsals in your calendar automatically – with place, address and schedule. Includes gigs and rehearsals you said yes to. Changes arrive with the next sync.",
+    }),
+    introCrew: t({
+      de: "Deine Gigs automatisch in deinem Kalender – mit Ort, Adresse und Zeitplan. Enthält die Gigs, die du mischst. Offene Gigs stehen nur hier in der App. Änderungen kommen beim nächsten Abgleich an.",
+      en: "Your gigs in your calendar automatically – with place, address and schedule. Includes the gigs you mix. Open gigs show only here in the app. Changes arrive with the next sync.",
+    }),
     noLinkTitle: t({ de: "Noch kein Abo-Link", en: "No subscription link yet" }),
     noLinkText: t({
       de: "Erstelle deinen persönlichen Link und füge ihn in Google oder Apple Kalender ein.",
