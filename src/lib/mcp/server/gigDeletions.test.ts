@@ -3,9 +3,13 @@ import { assert, describe, expect } from "vitest";
 import { addEntry } from "#lib/finance/server/ledger.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { actor, buildExpenseInput, putOnTour } from "#lib/server/financeTesting.js";
-import { callAs, insertMember } from "#lib/server/mcpTesting.js";
+import { callAs, idleRoutes, insertMember, toolContext } from "#lib/server/mcpTesting.js";
 import { test } from "#lib/server/testing.js";
 import { getTour } from "#lib/tour/server/tour.service.js";
+
+import { gigDeletions } from "./gigDeletions";
+
+const deleteTourTool = gigDeletions.find((tool) => tool.name === "delete_tour");
 
 describe("deleting gigs and tours", () => {
   test("deletes a gig", async ({ db, insertGig }) => {
@@ -58,5 +62,30 @@ describe("deleting gigs and tours", () => {
 
     expect(await getTour(db, id)).toBeUndefined();
     expect(await getGig(db, gig.id)).toBeDefined();
+  });
+
+  test("routes the gigs of a deleted tour again", async ({ db, insertGig }) => {
+    assert(deleteTourTool);
+    const gig = await insertGig();
+    const id = await putOnTour(db, [gig]);
+    const routes = idleRoutes();
+    const user = await insertMember(db, ["booking"]);
+
+    await deleteTourTool.call({ id }, toolContext(db, user, routes));
+
+    expect(routes.updateRoutes).toHaveBeenCalledExactlyOnceWith([gig.id]);
+  });
+
+  test("routes nothing when the tour can't be deleted", async ({ db, insertGig }) => {
+    assert(deleteTourTool);
+    const id = await putOnTour(db, [await insertGig()]);
+    const finance = await insertMember(db, ["finance"]);
+    await addEntry(db, "", { actor: actor(finance.id), tourId: id }, buildExpenseInput());
+    const routes = idleRoutes();
+    const user = await insertMember(db, ["booking"]);
+
+    await deleteTourTool.call({ id }, toolContext(db, user, routes));
+
+    expect(routes.updateRoutes).not.toHaveBeenCalled();
   });
 });

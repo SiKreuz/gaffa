@@ -119,12 +119,9 @@ export function keepingEstimateCurrent<T>(db: Db, id: GigId, change: () => Promi
 export async function keepingTourEstimatesCurrent<T>(
   db: Db,
   tourId: TourId,
-  change: () => Promise<T>,
+  change: (gigIds: readonly GigId[]) => Promise<T>,
 ): Promise<T> {
   const gigs = await db.orm.Gig.where({ tourId }).select("id").all();
-  return keepingEstimatesCurrent(
-    db,
-    gigs.map((gig) => gigIdSchema.parse(gig.id)),
-    change,
-  );
+  const gigIds = gigs.map((gig) => gigIdSchema.parse(gig.id));
+  return keepingEstimatesCurrent(db, gigIds, () => change(gigIds));
 }

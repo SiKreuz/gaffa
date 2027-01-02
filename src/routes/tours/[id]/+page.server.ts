@@ -10,8 +10,9 @@ import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, routeId } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { getTour, updateTour, updateTourTravel } from "#lib/tour/server/tour.service.js";
-import { deleteTour } from "#lib/tour/server/tourDelete.service.js";
+import { deleteTourAndReroute } from "#lib/tour/server/tourDelete.service.js";
 import { tourInputSchema, tourTravelInputSchema } from "#lib/tour/tour.schema.js";
+import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { listMembers, listPeople } from "#lib/user/server/user.service.js";
 
@@ -63,7 +64,7 @@ export const actions: Actions = {
     return { section: "travel", success: true as const };
   },
   delete: async ({ params }) => {
-    if ((await deleteTour(getDb(), tourOf(params))) === "hasEntries") {
+    if ((await deleteTourAndReroute(getDb(), tourOf(params), updateRoutes)) === "hasEntries") {
       return fail(400, failure(message("tourHasEntries"), "update"));
     }
     redirect(303, resolve("/tours"));
