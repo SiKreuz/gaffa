@@ -69,7 +69,7 @@
     await userEvent.click(settle.getByRole("checkbox", { name: mara.name }));
 
     await expect(
-      settle.getByText(/^4 Anteile zu je 188,16\s€ · Bandanteil 83,66\s€$/u),
+      settle.getByText(/^4 Personen zu je 188,16\s€ · Bandanteil 83,66\s€$/u),
     ).toBeVisible();
     await expect(posted(canvasElement, "played")).toStrictEqual([
       { gigId: kabelsalat.id, userIds: everyone.filter((id) => id !== mara.id) },
@@ -95,7 +95,7 @@
     await userEvent.click(settle.getByText(dialog.engineerFirst));
 
     await expect(
-      settle.getByText(/^5 Anteile zu je 180,00\s€ · Bandanteil 100,00\s€$/u),
+      settle.getByText(/^5 Personen zu je 180,00\s€ · Bandanteil 100,00\s€$/u),
     ).toBeVisible();
   }}
 />
@@ -148,11 +148,16 @@
 <Story
   name="Shortfall"
   args={{ profit: 100 }}
-  play={async ({ canvas }) => {
+  play={async ({ canvas, userEvent }) => {
     const shares = within(canvas.getByRole("list", { name: de.shares }));
     await expect(shares.getByText(/^150,00\s€$/u)).toBeVisible();
     await expect(shares.getAllByText(/^0,00\s€$/u)).toHaveLength(4);
     await expect(canvas.getByText(/60,00\s€/u)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+
+    const settle = within(canvas.getByRole("dialog"));
+    await expect(settle.getByText(String(de.shortfall({ amount: "60,00 €" })))).toBeVisible();
   }}
 />
 

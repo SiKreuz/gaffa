@@ -40,7 +40,7 @@
     gigs: LabelledGig[];
     members: Person[];
     people: Person[];
-    summary: { cut: number; amounts: number[] };
+    summary: { cut: number; amounts: number[]; shortfall: number };
     onchange: (gigs: LabelledGig[]) => void;
   } = $props();
 
@@ -155,6 +155,11 @@
       </div>
     {/if}
     <p class="text-sm tabular-nums">{summaryLine}</p>
+    {#if summary.shortfall > 0}
+      <Message tone="warning" live={false}>
+        {$content.shortfall({ amount: format.amount(summary.shortfall) })}
+      </Message>
+    {/if}
     <p class="text-sm text-muted">{$content.lockHint}</p>
     <SaveFailed {failure} />
     <div class="flex justify-end gap-2">
