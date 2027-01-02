@@ -116,7 +116,7 @@ describe("settledSplit", () => {
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
-    expect(split.own).toStrictEqual({ amount: 200, fixed: null });
+    expect(split.own).toMatchObject({ amount: 200, fixed: null });
   });
 
   test("compares the agreed amount with the stored share in cents", () => {
@@ -129,7 +129,7 @@ describe("settledSplit", () => {
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
-    expect(split.own).toStrictEqual({ amount: 0.3, fixed: 0.3 });
+    expect(split.own).toMatchObject({ amount: 0.3, fixed: 0.3 });
   });
 
   test("leaves out an agreed amount that is more than the stored share", () => {
@@ -139,7 +139,7 @@ describe("settledSplit", () => {
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
-    expect(split.own).toStrictEqual({ amount: 250, fixed: null });
+    expect(split.own).toMatchObject({ amount: 250, fixed: null });
   });
 
   test("shows the stored amounts and only the own share", () => {
@@ -154,8 +154,23 @@ describe("settledSplit", () => {
       profit: 733.32,
       bandCut: 99.99,
       shortfall: 0,
-      own: { amount: 222.22, fixed: null },
+      own: { amount: 222.22, fixed: null, toInvoice: true },
     });
+  });
+
+  const paidAt = new Date("2026-12-01T12:00:00Z");
+
+  test.for([
+    { state: "open", own: {}, toInvoice: true },
+    { state: "on an invoice", own: { invoiced: true }, toInvoice: false },
+    { state: "paid", own: { paidAt }, toInvoice: false },
+    { state: "0", own: { amount: 0 }, toInvoice: false },
+  ])("says whether a share that is $state still needs an invoice", ({ own, toInvoice }) => {
+    const shares = [shareOf(lena, 100), { ...shareOf(tobi, 100), ...own }];
+
+    const split = settledSplit(buildSettlement({ shares }), { profit: 200, gigs: [mixed] }, tobi);
+
+    expect(split.own).toMatchObject({ toInvoice });
   });
 
   test("names the amount agreed beforehand", () => {
@@ -164,7 +179,7 @@ describe("settledSplit", () => {
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
-    expect(split.own).toStrictEqual({ amount: 250, fixed: 250 });
+    expect(split.own).toMatchObject({ amount: 250, fixed: 250 });
   });
 
   test("adds up the shares two merged entries left behind", () => {

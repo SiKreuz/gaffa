@@ -72,7 +72,7 @@
       profit: 600,
       bandCut: 60,
       shortfall: 0,
-      own: { amount: 250, fixed: 250 },
+      own: { amount: 250, fixed: 250, toInvoice: false },
     },
   });
 
@@ -84,7 +84,7 @@
       profit: 200,
       bandCut: 0,
       shortfall: 50,
-      own: { amount: 250, fixed: null },
+      own: { amount: 250, fixed: null, toInvoice: true },
     },
   });
 
@@ -174,6 +174,7 @@
     await expect(split.getByText(de.keptByBand)).toBeVisible();
     await expect(split.queryByText(de.units)).toBeNull();
     await expect(split.queryByText(/Fehlbetrag/u)).toBeNull();
+    await expect(split.queryByRole("link")).toBeNull();
   }}
 />
 
@@ -280,6 +281,17 @@
     await expect(canvas.getByText(String(de.shortfall({ amount: "50,00 €" })))).toBeVisible();
     await expect(canvas.getByText(de.bandCut)).toBeVisible();
     await expect(canvas.queryByText(de.keptByBand)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Settled and not invoiced yet"
+  args={{ settlement: withShortfall }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.submitInvoice })).toHaveAttribute(
+      "href",
+      "/finances?view=shares",
+    );
   }}
 />
 

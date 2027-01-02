@@ -28,7 +28,9 @@ const crewSplitSchema = z.discriminatedUnion("kind", [
     profit: z.number(),
     bandCut: z.number(),
     shortfall: z.number(),
-    own: z.object({ amount: z.number(), fixed: z.number().nullable() }).nullable(),
+    own: z
+      .object({ amount: z.number(), fixed: z.number().nullable(), toInvoice: z.boolean() })
+      .nullable(),
   }),
 ]);
 

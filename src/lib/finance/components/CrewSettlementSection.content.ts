@@ -67,6 +67,7 @@ export default {
     minimum: financeContent.content.minimum,
     fixed: financeContent.content.fixed,
     shortfall: financeContent.content.shortfall,
+    submitInvoice: t({ de: "Rechnung einreichen", en: "Hand in an invoice" }),
     noShare: t({
       de: "Für dich ist hier kein Anteil eingetragen.",
       en: "No share is entered for you here.",

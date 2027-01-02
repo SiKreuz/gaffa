@@ -1,7 +1,7 @@
 import type { UserId } from "#lib/ids.js";
 
 import type { CrewSplit } from "./crewSettlement.types";
-import type { Settlement } from "./finance.types";
+import type { Settlement, Share } from "./finance.types";
 import { engineerPlayed, settledShortfall, shareUnits, splitPreview } from "./split";
 import type { PlayedGig, PreviewLine, SplitRule } from "./split";
 
@@ -43,6 +43,9 @@ export function previewSplit({ profit, gigs }: Pool, rule: SplitRule, userId: Us
   };
 }
 
+const needsInvoice = ({ amount, paidAt, invoiced }: Share) =>
+  toCents(amount) > 0 && paidAt === null && !invoiced;
+
 export function settledSplit(
   settlement: Settlement,
   { profit, gigs }: Pool,
@@ -60,6 +63,10 @@ export function settledSplit(
     own:
       own.length === 0
         ? null
-        : { amount, fixed: toCents(fixed) === toCents(amount) ? agreed(amount) : null },
+        : {
+            amount,
+            fixed: toCents(fixed) === toCents(amount) ? agreed(amount) : null,
+            toInvoice: own.some((share) => needsInvoice(share)),
+          },
   };
 }

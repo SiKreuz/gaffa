@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import MetaLine from "@gaffa/ui/MetaLine.svelte";
@@ -154,6 +156,11 @@
             </div>
             {#if split.kind === "preview" && split.own.othersFirst}
               <p class="text-xs text-muted">{$content.othersFirst}</p>
+            {/if}
+            {#if split.kind === "settled" && split.own.toInvoice}
+              <Link href={`${resolve("/finances")}?view=shares`} variant="accent" class="text-sm">
+                {$content.submitInvoice}
+              </Link>
             {/if}
           {:else}
             <p class="text-sm text-muted">{$content.noShare}</p>
