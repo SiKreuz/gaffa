@@ -8,10 +8,24 @@ type ResultWithoutLocation<R = ActionResult> = R extends unknown ? Omit<R, "loca
 const success: ResultWithoutLocation = { type: "success", status: 200 };
 let next: ResultWithoutLocation = success;
 let reload: (() => void) | null = null;
+let held: { sent: FormData[]; released: Promise<null> } | null = null;
 
 export function setActionResult(result: ResultWithoutLocation = success) {
   next = result;
   reload = null;
+  held = null;
+}
+
+export function holdActions(): { sent: FormData[]; release: () => void } {
+  const sent: FormData[] = [];
+  const { promise, resolve } = Promise.withResolvers<null>();
+  held = { sent, released: promise };
+  return {
+    sent,
+    release() {
+      resolve(null);
+    },
+  };
 }
 
 export function onUpdate(reloaded: () => void) {
@@ -42,6 +56,8 @@ export function enhance(submit: SubmitFunction = fn()): Attachment<HTMLFormEleme
       if (controller.signal.aborted) {
         return;
       }
+      held?.sent.push(formData);
+      await held?.released;
       const result: ActionResult = { ...next, location: action.pathname };
       const reloaded = reload;
       const update = fn(() => {
