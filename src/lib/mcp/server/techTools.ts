@@ -4,7 +4,8 @@ import { backlineProviders } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema, userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
-import { updateTech } from "#lib/tech/server/tech.service.js";
+import { transaction } from "#lib/server/db.js";
+import { saveTech } from "#lib/tech/server/tech.service.js";
 import { techInputSchema } from "#lib/tech/tech.schema.js";
 import type { GigTech } from "#lib/tech/tech.types.js";
 
@@ -58,24 +59,25 @@ const setGigTech = tool({
     "Unknown field. Who mixes goes into soundEngineerIds (a list of crew ids) or houseEngineer.",
   ),
   plannedGig: ({ gigId }) => gigId,
-  run: async ({ gigId, soundEngineerIds, houseEngineer, backline, ...changes }, { db }) => {
-    const gig = await getGig(db, gigId);
-    if (!gig) {
-      return refused("Gig not found.");
-    }
-    const values = merged(currentTech(gig.tech), {
-      ...changes,
-      ...mixing({ soundEngineerIds, houseEngineer }),
-      backline: backline?.map((item) => ({ note: "", ...item })),
-    });
-    const parsed = formInput(techInputSchema, values);
-    if (!parsed.ok) {
-      return parsed;
-    }
-    return (await updateTech(db, gigId, parsed.data))
-      ? done({ gigId })
-      : refused("Every sound engineer must be crew; take the ids from list_members.");
-  },
+  run: ({ gigId, soundEngineerIds, houseEngineer, backline, ...changes }, { db }) =>
+    transaction(db, async (tx) => {
+      const gig = await getGig(tx, gigId);
+      if (!gig) {
+        return refused("Gig not found.");
+      }
+      const values = merged(currentTech(gig.tech), {
+        ...changes,
+        ...mixing({ soundEngineerIds, houseEngineer }),
+        backline: backline?.map((item) => ({ note: "", ...item })),
+      });
+      const parsed = formInput(techInputSchema, values);
+      if (!parsed.ok) {
+        return parsed;
+      }
+      return (await saveTech(tx, gigId, parsed.data))
+        ? done({ gigId })
+        : refused("Every sound engineer must be crew; take the ids from list_members.");
+    }),
 });
 
 export const techTools = [setGigTech];

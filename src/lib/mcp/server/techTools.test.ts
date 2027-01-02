@@ -4,6 +4,7 @@ import { assert, describe, expect } from "vitest";
 import { backlineProviders } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { callAs } from "#lib/server/mcpTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
@@ -71,6 +72,28 @@ describe("set_gig_tech", () => {
     assert(!saved.ok);
 
     expect(saved.error).toContain("house engineer");
+  });
+
+  test("keeps everyone picked while it changes only the notes", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await Promise.all(Array.from({ length: 12 }, () => insertCrew()));
+    const techNotes = faker.lorem.sentence();
+
+    const saving = call(db, { gigId: id, techNotes });
+    for (const engineer of crew) {
+      await addGigEngineer(db, id, engineer.id);
+    }
+    const saved = await saving;
+    const gig = await getGig(db, id);
+
+    assert(saved.ok);
+
+    expect(gig?.tech.techNotes).toBe(techNotes);
+    expect(gig?.tech.soundEngineers).toHaveLength(crew.length);
   });
 
   test("clears the sound engineer", async ({ db, insertGig }) => {
