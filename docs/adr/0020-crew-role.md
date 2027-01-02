@@ -1,7 +1,7 @@
 ---
 date: 2026-11-18
 supersedes:
-superseded-by:
+superseded-by: ADR-0055
 paths:
   [
     "src/lib/user/**",

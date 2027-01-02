@@ -14,6 +14,7 @@ export default {
     stage: t({ de: "Bühne", en: "Stage" }),
     website: commonContent.content.website,
     open: t({ de: "Öffnen", en: "Open" }),
+    notes: gigContent.content.notes,
     loadIn: gigContent.content.loadIn,
     removeContact: t({ de: "Kontakt entfernen", en: "Remove contact" }),
     saveRoles: t({ de: "Rollen speichern", en: "Save roles" }),

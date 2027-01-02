@@ -119,7 +119,12 @@
       <Field label={$content.tour} hint={$content.tourHint}>
         <TourPicker {tours} name="tourId" value={basics.tourId} />
       </Field>
-      <Field class="sm:col-span-2" label={$content.notes} error={errors.notes}>
+      <Field
+        class="sm:col-span-2"
+        label={$content.notes}
+        hint={$content.notesHint}
+        error={errors.notes}
+      >
         <Textarea name="notes" rows={3} value={basics.notes} />
       </Field>
     </div>

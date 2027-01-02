@@ -53,6 +53,7 @@ export default {
       en: "On tour you drive from gig to gig instead of home.",
     }),
     notes: gigContent.content.notes,
+    notesHint: gigContent.content.soundEngineerReads,
     deleteQuestion: t({ de: "Diesen Gig wirklich löschen?", en: "Really delete this gig?" }),
     deleteGig: t({ de: "Gig löschen", en: "Delete gig" }),
     gigType: enumsContent.content.gigType,

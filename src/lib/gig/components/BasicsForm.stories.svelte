@@ -118,6 +118,13 @@
 />
 
 <Story
+  name="NotesReadBySoundEngineer"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.notes)).toHaveAccessibleDescription(de.notesHint);
+  }}
+/>
+
+<Story
   name="NotesTooLong"
   args={{ errors: { notes: validation.tooLong } }}
   play={async ({ canvas }) => {

@@ -10,7 +10,7 @@
 
   import VenueContactsSection from "./VenueContactsSection.svelte";
 
-  const venue = buildVenue({ stage: "6 × 4 m" });
+  const venue = buildVenue({ stage: "6 × 4 m", notes: "Schlüssel beim Hausmeister" });
   const withoutAddress = buildVenue({ address: "", postalCode: "", city: "" });
   const booker = buildGigContact({ roles: ["booker", "tech"] });
   const other = buildGigContact({ contact: buildContact({ roles: ["onSite"] }) });
@@ -80,6 +80,7 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(canvas.queryByText(venue.notes)).toBeNull();
     await expect(canvas.getByRole("link", { name: venue.name })).toBeVisible();
     await expect(canvas.getByRole("link", { name: booker.contact.name })).toBeVisible();
   }}
@@ -90,6 +91,7 @@
   parameters={asRole("crew")}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(venue.name)).toBeVisible();
+    await expect(canvas.getByText(venue.notes)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: venue.name })).toBeNull();
     await expect(canvas.getByText(booker.contact.name)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: booker.contact.name })).toBeNull();

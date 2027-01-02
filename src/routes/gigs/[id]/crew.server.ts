@@ -24,7 +24,8 @@ export async function crewData(db: Reader, gigId: GigId, userId: UserId) {
     view: "crew" as const,
     gig,
     setlist,
-    members: withSoundEngineer(members, gig.tech.soundEngineer),
+    members,
+    people: withSoundEngineer(members, gig.tech.soundEngineer),
     files: files.filter((file) => crewMaySee(file)),
     entries,
   };

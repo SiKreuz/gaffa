@@ -23,7 +23,7 @@ Each file here records one significant decision: its context, the options consid
 | [0017](0017-uploaded-app-icon.md)                            | Uploaded app icon replaces the favicon and home-screen icon             |                    |
 | [0018](0018-rehearsal-auto-yes-as-real-answers.md)           | Auto-yes for a rehearsal series is stored as real answers               |                    |
 | [0019](0019-agpl-license.md)                                 | License: AGPL-3.0-or-later                                              |                    |
-| [0020](0020-crew-role.md)                                    | Crew is a role scoped to the gigs a person mixes                        |                    |
+| [0020](0020-crew-role.md)                                    | Crew is a role scoped to the gigs a person mixes                        | superseded by 0055 |
 | [0021](0021-booking-requests-are-gigs.md)                    | Booking requests are gigs in a `requested` status                       |                    |
 | [0022](0022-support-requests-go-to-an-act.md)                | Support requests go to an act, which owns its contacts                  | superseded by 0023 |
 | [0023](0023-lineup-rows-are-acts.md)                         | Line-up rows are acts                                                   | superseded by 0024 |
@@ -58,3 +58,4 @@ Each file here records one significant decision: its context, the options consid
 | [0052](0052-settled-books-count-no-estimate.md)              | Settled books count no estimate                                         |                    |
 | [0053](0053-leaving-frees-only-upcoming-gigs.md)             | Leaving frees only upcoming gigs                                        |                    |
 | [0054](0054-forms-save-through-our-own-enhance.md)           | Forms save through our own enhance                                      |                    |
+| [0055](0055-crew-see-their-gigs-in-full.md)                  | Crew see the gigs they mix in full, money included                      |                    |

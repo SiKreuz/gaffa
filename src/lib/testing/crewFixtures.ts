@@ -9,6 +9,7 @@ export const buildCrewGig = (overrides: Partial<CrewGig> = {}): CrewGig =>
   crewGigSchema.parse({
     ...buildGigDetail({ lineup: [], hospitality: buildGigHospitality({ buyout: null }) }),
     coming: [],
+    answers: [],
     ...overrides,
   });
 
