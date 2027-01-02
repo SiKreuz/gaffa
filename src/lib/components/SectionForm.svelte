@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Kbd from "@gaffa/ui/Kbd.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -8,8 +7,11 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { formSnapshot } from "#lib/dirty.js";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { mayPost } from "#lib/user/access.svelte.js";
 
+  import SaveFailed from "./SaveFailed.svelte";
   import UnsavedChangesGuard from "./UnsavedChangesGuard.svelte";
 
   let {
@@ -33,6 +35,7 @@
   } = $props();
 
   let status = $state<"idle" | "saving" | "saved" | "error">("idle");
+  let failure = $state<SaveFailure | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const content = useIntlayer("SectionForm");
@@ -95,21 +98,28 @@
   enctype={upload ? "multipart/form-data" : undefined}
   class="flex flex-col gap-5"
   {@attach track}
-  {@attach enhance(({ formElement }) => {
-    status = "saving";
-    clearTimeout(timer);
-    return async ({ result, update }) => {
-      await update({ reset: false });
-      status = result.type === "success" ? "saved" : "error";
-      if (result.type === "success") {
-        onsaved?.();
-        await tick();
-        initial = formSnapshot(new FormData(formElement));
-        changed = false;
-      }
-      timer = setTimeout(() => (status = "idle"), 2500);
-    };
-  })}
+  {@attach enhance(
+    ({ formElement }) => {
+      status = "saving";
+      clearTimeout(timer);
+      return async ({ result, update }) => {
+        await update({ reset: false });
+        if (result.type === "error") {
+          status = "idle";
+          return;
+        }
+        status = result.type === "success" ? "saved" : "error";
+        if (result.type === "success") {
+          onsaved?.();
+          await tick();
+          initial = formSnapshot(new FormData(formElement));
+          changed = false;
+        }
+        timer = setTimeout(() => (status = "idle"), 2500);
+      };
+    },
+    { onfailure: (next) => (failure = next) },
+  )}
 >
   {#if editable}
     <!-- Enter in a field submits through the form's first submit button, so this one saves before any delete or cancel button in `extra` gets the chance. -->
@@ -128,6 +138,7 @@
       {:else if status === "error"}
         <Message tone="danger">{$content.checkInput}</Message>
       {/if}
+      <SaveFailed {failure} />
       {#if extra}
         {@render extra()}
       {/if}
