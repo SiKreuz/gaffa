@@ -271,3 +271,14 @@
     </div>
   {/snippet}
 </Story>
+
+<Story
+  name="WithUnansweredOffers"
+  args={{ user: buildAuthUser("crew"), unansweredOffers: 2 }}
+  parameters={atPath("/calendar", "crew")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: new RegExp(`^${de.gigs}\\s*, 2 ${de.unanswered}$`, "u") }),
+    ).toHaveAttribute("href", "/");
+  }}
+/>

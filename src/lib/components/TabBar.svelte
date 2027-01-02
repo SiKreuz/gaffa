@@ -11,7 +11,11 @@
   import { navLinks } from "./navLinks";
   import type { NavLink } from "./navLinks";
 
-  let { overdue = 0, dueFollowUps = 0 }: { overdue?: number; dueFollowUps?: number } = $props();
+  let {
+    overdue = 0,
+    dueFollowUps = 0,
+    unansweredOffers = 0,
+  }: { overdue?: number; dueFollowUps?: number; unansweredOffers?: number } = $props();
 
   type Tab = NavLink & {
     label: TabKey | "more";
@@ -41,6 +45,13 @@
     }
     if (tab.label === "booking" && dueFollowUps > 0) {
       return { count: dueFollowUps, tone: "warning", label: $content.due.value } as const;
+    }
+    if (tab.label === "gigs" && unansweredOffers > 0) {
+      return {
+        count: unansweredOffers,
+        tone: "warning",
+        label: $content.unanswered.value,
+      } as const;
     }
     return null;
   };

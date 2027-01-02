@@ -18,6 +18,7 @@ export const buildCrewPage = (gig: CrewGig = buildCrewGig()) => ({
   locale: "de" as const,
   overdueTasks: 0,
   dueFollowUps: 0,
+  unansweredOffers: 0,
   discordReminder: null,
   branding: buildBranding(),
   accountUrl: null,
