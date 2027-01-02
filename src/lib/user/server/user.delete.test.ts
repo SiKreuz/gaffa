@@ -5,10 +5,9 @@ import { connectedClient } from "#lib/server/oauthTesting.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
+import { changeUser, deleteUser } from "./leaving.service";
 import { createSession, validateSession } from "./session.service";
 import {
-  changeUser,
-  deleteUser,
   getAuthUser,
   getUser,
   listMembers,

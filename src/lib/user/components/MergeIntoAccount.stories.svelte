@@ -31,6 +31,7 @@
     await userEvent.click(canvas.getByRole("button", { name: de.merge }));
     const dialog = canvas.getByRole("dialog");
     await expect(dialog).toHaveTextContent(de.becomesCrew({ account: account.name }));
+    await expect(dialog).toHaveTextContent(de.crewLoses({ name: account.name }));
     await userEvent.click(within(dialog).getByRole("button", { name: de.merge }));
 
     await expect(submitted).toStrictEqual(["?/merge"]);

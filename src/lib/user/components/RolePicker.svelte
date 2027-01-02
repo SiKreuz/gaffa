@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Dialog from "@gaffa/ui/Dialog.svelte";
   import MultiSelect from "@gaffa/ui/MultiSelect.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -21,6 +23,8 @@
   let draft = $state<PickableRole[]>();
   let sent = $state<string>();
   const roles = $derived(draft ?? saved);
+  const name = $derived(user.name || user.email);
+  let confirmingCrew = $state(false);
   let form: HTMLFormElement;
 
   function pick(ticked: PickableRole[]) {
@@ -44,11 +48,31 @@
       }
     };
 
+  function submitRoles() {
+    sent = roles.join(",");
+    form.requestSubmit();
+  }
+
   function save() {
-    const chosen = roles.join(",");
-    if (chosen !== (sent ?? saved.join(","))) {
-      sent = chosen;
-      form.requestSubmit();
+    if (roles.join(",") === (sent ?? saved.join(","))) {
+      return;
+    }
+    if (roles.includes("crew") && !saved.includes("crew")) {
+      confirmingCrew = true;
+    } else {
+      submitRoles();
+    }
+  }
+
+  function confirmCrew() {
+    confirmingCrew = false;
+    submitRoles();
+  }
+
+  function dismissCrew(open: boolean) {
+    if (confirmingCrew && !open) {
+      confirmingCrew = false;
+      forgetDraft();
     }
   }
 </script>
@@ -60,9 +84,20 @@
     {options}
     bind:value={() => roles, pick}
     placeholder={$content.role.viewer}
-    label={$content.roles({ name: user.name || user.email })}
+    label={$content.roles({ name })}
     onclose={save}
     size="sm"
     class="w-44"
   />
 </form>
+
+<Dialog
+  bind:open={() => confirmingCrew, dismissCrew}
+  title={$content.makeCrewTitle({ name }).value}
+>
+  <p class="text-sm">{$content.crewLoses({ name })}</p>
+  {#snippet actions()}
+    <Button onclick={() => dismissCrew(false)}>{$content.cancel}</Button>
+    <Button variant="danger" onclick={confirmCrew}>{$content.makeCrew}</Button>
+  {/snippet}
+</Dialog>

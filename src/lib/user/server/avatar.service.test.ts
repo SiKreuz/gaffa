@@ -8,7 +8,8 @@ import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import { openAvatar, syncAvatar } from "./avatar.service";
-import { deleteUser, getUser, listMembers } from "./user.service";
+import { deleteUser } from "./leaving.service";
+import { getUser, listMembers } from "./user.service";
 
 const issuer = "https://id.example.com";
 const picture = `${issuer}/api/users/${faker.string.uuid()}/profile-picture.png`;

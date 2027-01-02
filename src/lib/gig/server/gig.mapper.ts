@@ -1,16 +1,17 @@
 import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
-import { answerOf } from "#lib/rsvp/roster.js";
+import { answerOf, rsvpSummary } from "#lib/rsvp/roster.js";
+import type { RsvpSummary } from "#lib/rsvp/roster.js";
 import { dayText, optionalTime, timeText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
+import type { Member } from "#lib/user/user.types.js";
 
 import { inGigDayOrder } from "../daysheet";
 import type { GigFigures } from "../gig";
 import type { SupportActInput } from "../gig.schema";
 import { gigChoiceSchema, gigSummarySchema } from "../gig.types";
 import type { GigChoice, GigRsvp, GigSummary } from "../gig.types";
-import { yesCount } from "../rsvp";
 import { isSettled } from "../status";
 
 type GigSummaryRow = Pick<
@@ -37,20 +38,20 @@ export function startOf(row: Pick<GigSummaryRow, "timetable">, kind: string): st
   return inGigDayOrder(entries).find((entry) => entry.kind === kind)?.start ?? "";
 }
 
-type SummaryAnswers = { myRsvp: RsvpAnswer | null; yes: number; members: number };
+type SummaryAnswers = { myRsvp: RsvpAnswer | null; answers: RsvpSummary };
 
 export function summaryAnswers(
   rsvps: readonly GigRsvp[],
   userId: UserId,
-  members: number,
+  members: readonly Member[],
 ): SummaryAnswers {
-  return { myRsvp: answerOf(rsvps, userId), yes: yesCount(rsvps), members };
+  return { myRsvp: answerOf(rsvps, userId), answers: rsvpSummary(members, rsvps) };
 }
 
 export function toGigSummary(
   row: GigSummaryRow,
   { tripKm, net }: Pick<GigFigures, "tripKm" | "net">,
-  { myRsvp, yes, members }: SummaryAnswers,
+  { myRsvp, answers }: SummaryAnswers,
   tasks: GigTasks | null = null,
 ): GigSummary {
   return gigSummarySchema.parse({
@@ -74,7 +75,7 @@ export function toGigSummary(
     net,
     tasks,
     myRsvp,
-    answers: { yes, total: members },
+    answers,
   });
 }
 

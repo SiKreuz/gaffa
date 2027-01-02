@@ -4,12 +4,8 @@ import { assert, describe, expect } from "vitest";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import {
-  deleteUser,
-  findCalendarUser,
-  getCalendarToken,
-  rotateCalendarToken,
-} from "./user.service";
+import { deleteUser } from "./leaving.service";
+import { findCalendarUser, getCalendarToken, rotateCalendarToken } from "./user.service";
 
 describe("calendar token", () => {
   test("has no token until the user creates one", async ({ db, insertUser }) => {

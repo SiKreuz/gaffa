@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { fakeId } from "#lib/testing/ids.js";
 
-import { everyoneIn, rsvpMarker, withAnswer, yesCount } from "./rsvp";
+import { everyoneIn, rsvpMarker, withAnswer } from "./rsvp";
 
 describe("rsvpMarker", () => {
   const today = "2026-11-01";
@@ -81,18 +81,6 @@ describe("withAnswer", () => {
     const changed = withAnswer(rsvps, { userId: me, answer: "open" });
 
     expect(changed).toStrictEqual([{ userId: other, answer: "yes", answeredBy: null }]);
-  });
-});
-
-describe("yesCount", () => {
-  test("counts only the Zusagen", () => {
-    const rsvps = [
-      { userId: fakeId("user"), answer: "yes" as const, answeredBy: null },
-      { userId: fakeId("user"), answer: "no" as const, answeredBy: null },
-      { userId: fakeId("user"), answer: "yes" as const, answeredBy: null },
-    ];
-
-    expect(yesCount(rsvps)).toBe(2);
   });
 });
 

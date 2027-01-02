@@ -34,11 +34,7 @@ export async function listGigs(
   const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
   return gigs
     .map(({ row, gig }) =>
-      toGigSummary(
-        row,
-        gigFigures(gig, settings),
-        summaryAnswers(gig.rsvps, userId, members.length),
-      ),
+      toGigSummary(row, gigFigures(gig, settings), summaryAnswers(gig.rsvps, userId, members)),
     )
     .toSorted(byDateAndTitle);
 }
@@ -55,7 +51,7 @@ export async function listGigsWithTasks(
     toGigSummary(
       row,
       gigFigures(gig, settings),
-      summaryAnswers(gig.rsvps, userId, members.length),
+      summaryAnswers(gig.rsvps, userId, members),
       tasks.get(gig.id) ?? null,
     ),
   );

@@ -3,7 +3,6 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 import type { Locale } from "#lib/i18n/locale.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
-import { endConnectionsOf } from "#lib/oauth/server/connection.service.js";
 import { now } from "#lib/server/clock.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
@@ -11,7 +10,7 @@ import type { ErrorMessage } from "#lib/server/forms.js";
 import { byName } from "#lib/sort.js";
 
 import { effectiveRoles, storedRoles } from "../roles";
-import type { CrewInput, UserChangeInput } from "../user.schema";
+import type { CrewInput } from "../user.schema";
 import type { AuthUser, Member, User } from "../user.types";
 import { toAuthUser, toMember, toUser } from "./user.mapper";
 
@@ -151,14 +150,13 @@ export async function memberIds(tx: Tx, ids: readonly UserId[]): Promise<Set<Use
   return new Set(users.map((user) => userIdSchema.parse(user.id)));
 }
 
-export async function removedMemberNames(
+export async function formerMemberNames(
   db: Reader,
   ids: readonly UserId[],
 ): Promise<Map<UserId, string>> {
   const users = await withDeleted(db)
     .where((user) => user.id.in([...new Set(ids)]))
-    .where((user) => user.deletedAt.isNotNull())
-    .where({ crew: false })
+    .where((user) => or(user.deletedAt.isNotNull(), user.crew.eq(true)))
     .select("id", "name")
     .all();
   return new Map(users.map((user) => [userIdSchema.parse(user.id), user.name]));
@@ -192,41 +190,9 @@ export async function findCalendarUser(db: Reader, token: string): Promise<User 
   return user ? toUser(user) : undefined;
 }
 
-function refuseSelf(actorId: UserId, id: UserId) {
-  if (actorId === id) {
-    throw new UserChangeRefusedError("ownAccount");
-  }
-}
-
-async function hasNoAccount(tx: Tx, id: UserId): Promise<boolean> {
-  return (await tx.orm.User.where({ id, subject: null }).select("id").first()) !== null;
-}
-
-export function changeUser(
-  db: Db,
-  actorId: UserId,
-  { id, crew, roles }: UserChangeInput,
-): Promise<boolean> {
-  return transaction(db, async (tx) => {
-    refuseSelf(actorId, id);
-    if (!crew && (await hasNoAccount(tx, id))) {
-      throw new UserChangeRefusedError("withoutAccount");
-    }
-    const changed = { crew, roles: storedRoles(crew ? [] : roles) };
-    return (await tx.orm.User.where({ id }).updateFirst(changed)) !== null;
-  });
-}
-
-export function deleteUser(db: Db, actorId: UserId, id: UserId): Promise<void> {
-  return transaction(db, async (tx) => {
-    refuseSelf(actorId, id);
-    if (await hasNoAccount(tx, id)) {
-      throw new UserChangeRefusedError("withoutAccount");
-    }
-    await tx.orm.User.where({ id }).deleteFirst();
-    await tx.orm.Session.where({ userId: id }).deleteAll();
-    await endConnectionsOf(tx, id);
-  });
+export async function hasAccount(tx: Tx, id: UserId): Promise<boolean | undefined> {
+  const user = await tx.orm.User.where({ id }).select("subject").first();
+  return user === null ? undefined : user.subject !== null;
 }
 
 export function restoreUser(db: Db, id: UserId): Promise<boolean> {

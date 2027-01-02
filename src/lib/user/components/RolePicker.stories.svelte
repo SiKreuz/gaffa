@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, within } from "storybook/test";
 
   import { setActionResult } from "#lib/testing/forms.js";
   import { buildUser } from "#lib/testing/userFixtures.js";
@@ -105,7 +105,7 @@
 />
 
 <Story
-  name="Makes a member crew"
+  name="Makes a member crew after a confirmation"
   play={async ({ canvas, canvasElement, userEvent }) => {
     const posted = submittedRoles(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: memberName }));
@@ -114,8 +114,33 @@
     await expect(canvas.getByRole("checkbox", { name: de.role.booking })).not.toBeChecked();
     await userEvent.click(canvas.getByRole("button", { expanded: true }));
 
+    const dialog = canvas.getByRole("dialog");
+    await expect(dialog).toHaveTextContent(de.crewLoses({ name: member.name }));
+    await expect(posted).toHaveLength(0);
+
+    await userEvent.click(within(dialog).getByRole("button", { name: de.makeCrew }));
+
+    await expect(posted).toHaveLength(1);
     await expect(posted[0]?.get("crew")).toBe("on");
     await expect(posted[0]?.get("booking")).toBeNull();
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+  }}
+/>
+
+<Story
+  name="Keeps the roles when crew is cancelled"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const posted = submittedRoles(canvasElement);
+    const trigger = canvas.getByRole("button", { name: memberName });
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.crew }));
+    await userEvent.click(trigger);
+    await userEvent.click(
+      within(canvas.getByRole("dialog")).getByRole("button", { name: de.cancel }),
+    );
+
+    await expect(posted).toHaveLength(0);
+    await expect(trigger).toHaveTextContent(new RegExp(`^${de.role.booking}$`, "u"));
   }}
 />
 

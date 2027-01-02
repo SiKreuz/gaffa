@@ -40,10 +40,10 @@
       <ConfirmButton
         message={[
           $content.confirm({ engineer: engineer.name, account }).value,
-          becomesCrew(chosen) ? $content.becomesCrew({ account }).value : "",
-        ]
-          .join(" ")
-          .trim()}
+          ...(becomesCrew(chosen)
+            ? [$content.becomesCrew({ account }).value, $content.crewLoses({ name: account }).value]
+            : []),
+        ].join(" ")}
         label={$content.merge.value}
         destructive={false}
       >

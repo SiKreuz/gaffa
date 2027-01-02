@@ -4,9 +4,8 @@ import { describe, expect } from "vitest";
 import { test, userClaims } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 
+import { changeUser, deleteUser } from "./leaving.service";
 import {
-  changeUser,
-  deleteUser,
   getUser,
   listCrew,
   listUsers,

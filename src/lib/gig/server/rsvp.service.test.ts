@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { deleteUser } from "#lib/user/server/user.service.js";
+import { deleteUser } from "#lib/user/server/leaving.service.js";
 
 import { getGig } from "./gig.service";
 import { changeStatus } from "./gigStatus.service";
@@ -33,7 +33,7 @@ describe("rsvp service", () => {
   });
 
   test("leaves out answers of deleted users", async ({ db, insertGig, insertUser }) => {
-    const { id } = await insertGig();
+    const { id } = await insertGig({ date: "2026-10-10" });
     const admin = await insertUser();
     const user = await insertUser();
     await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });

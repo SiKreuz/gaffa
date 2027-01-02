@@ -28,14 +28,14 @@ export default {
     remove: commonContent.content.remove,
     removeConfirm: insert(
       t({
-        de: "{{name}} aus Gaffa entfernen? Das Konto kann sich danach nicht mehr anmelden und verschwindet aus allen Gigs, bis du es wiederherstellst.",
-        en: "Remove {{name}} from Gaffa? The account can no longer sign in and disappears from all gigs until you restore it.",
+        de: "{{name}} aus Gaffa entfernen? Das Konto kann sich nicht mehr anmelden, bis du es wiederherstellst. Zu- und Absagen, Plätze und Tontechnik für Gigs ab heute werden gelöscht und kommen dabei nicht zurück. Gespielte Gigs zählen weiter für die Abrechnung.",
+        en: "Remove {{name}} from Gaffa? The account can't sign in until you restore it. Answers, places and sound engineer jobs on gigs from today on are deleted and don't come back with it. Played gigs still count in the settlement.",
       }),
     ),
     removeWithoutAccountConfirm: insert(
       t({
-        de: "{{name}} endgültig entfernen? Die Gigs, die {{name}} mischt, haben danach keine Tontechnik mehr, und Auto- und Schlafplatz werden frei.",
-        en: "Remove {{name}} for good? The gigs {{name}} mixes no longer have a sound engineer, and their car seat and sleeping spot become free.",
+        de: "{{name}} endgültig entfernen? Gigs ab heute, die {{name}} mischt, haben danach keine Tontechnik mehr, und Auto- und Schlafplatz werden frei. Gespielte Gigs zählen weiter für die Abrechnung.",
+        en: "Remove {{name}} for good? Gigs from today on that {{name}} mixes no longer have a sound engineer, and the car seat and sleeping spot become free. Played gigs still count in the settlement.",
       }),
     ),
   },

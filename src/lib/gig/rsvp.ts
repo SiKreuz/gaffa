@@ -33,10 +33,6 @@ export function withAnswer(
   return answer === "open" ? others : [...others, { userId, answer, answeredBy }];
 }
 
-export function yesCount(rsvps: readonly GigRsvp[]): number {
-  return rsvps.filter((rsvp) => rsvp.answer === "yes").length;
-}
-
 export function everyoneIn({ yes, total }: { yes: number; total: number }): boolean {
   return total > 0 && yes >= total;
 }

@@ -56,3 +56,4 @@ Each file here records one significant decision: its context, the options consid
 | [0050](0050-lint-with-bun-lint.md)                           | Lint with bun lint, no ESLint                                           |                    |
 | [0051](0051-migrate-on-start-without-the-prisma-cli.md)      | The image migrates on start without the Prisma CLI                      |                    |
 | [0052](0052-settled-books-count-no-estimate.md)              | Settled books count no estimate                                         |                    |
+| [0053](0053-leaving-frees-only-upcoming-gigs.md)             | Leaving frees only upcoming gigs                                        |                    |

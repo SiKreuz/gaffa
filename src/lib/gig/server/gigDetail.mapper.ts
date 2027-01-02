@@ -10,6 +10,7 @@ import { dayText, timeText, toDate, toNullableDate } from "#lib/server/clock.js"
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
+import type { EngineerRow } from "#lib/tech/server/tech.mapper.js";
 import { toTourLeg } from "#lib/tour/server/tour.mapper.js";
 import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
 import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
@@ -43,7 +44,7 @@ type GigRow = GigScalars & {
   })[];
   backline: Scalars<Models.BacklineItem>[];
   presaleLinks: Scalars<Models.PresaleLink>[];
-  soundEngineer: Pick<Scalars<Models.User>, "id" | "name" | "email" | "avatarUpdatedAt"> | null;
+  soundEngineer: EngineerRow | null;
   closedBy: Pick<Scalars<Models.User>, "name"> | null;
   requestedBy: Pick<Scalars<Models.User>, "name"> | null;
   lodgings: (Scalars<Models.Lodging> & {

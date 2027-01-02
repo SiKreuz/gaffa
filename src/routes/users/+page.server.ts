@@ -5,14 +5,13 @@ import { userIdSchema } from "#lib/ids.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
-import { mergeIntoAccount, removeCrewWithoutAccount } from "#lib/user/server/merge.service.js";
 import {
   changeUser,
   deleteUser,
-  listUsers,
-  restoreUser,
-  UserChangeRefusedError,
-} from "#lib/user/server/user.service.js";
+  removeCrewWithoutAccount,
+} from "#lib/user/server/leaving.service.js";
+import { mergeIntoAccount } from "#lib/user/server/merge.service.js";
+import { listUsers, restoreUser, UserChangeRefusedError } from "#lib/user/server/user.service.js";
 import { mergeInputSchema, userChangeInputSchema } from "#lib/user/user.schema.js";
 
 import type { Actions, PageServerLoad } from "./$types";

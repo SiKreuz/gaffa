@@ -7,7 +7,7 @@ import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { buildDealInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { deleteUser } from "#lib/user/server/user.service.js";
+import { deleteUser } from "#lib/user/server/leaving.service.js";
 
 import { addChecklistItem, getChecklist, toggleChecklistItem } from "./gigChecklist.service";
 

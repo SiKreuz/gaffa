@@ -62,8 +62,14 @@ export async function removePassenger(db: Db, seat: Seat): Promise<void> {
   });
 }
 
-export async function releasePassenger(tx: Tx, gigId: GigId, userId: UserId): Promise<void> {
-  await tx.orm.CarPassenger.where({ gigId, userId }).deleteAll();
+export async function releasePassenger(
+  tx: Tx,
+  gigIds: readonly GigId[],
+  userId: UserId,
+): Promise<void> {
+  await tx.orm.CarPassenger.where({ userId })
+    .where((place) => place.gigId.in([...gigIds]))
+    .deleteAll();
 }
 
 async function inUsedCar(tx: Tx, { gigId, carId }: Omit<Seat, "userId">): Promise<boolean> {
@@ -88,15 +94,12 @@ async function visibleSeatGigs(tx: Tx, userId: UserId, gigIds: GigId[]): Promise
   return new Set(checked.filter((seat) => seat.used).map((seat) => seat.gigId));
 }
 
-export async function handOverSeats(tx: Tx, fromId: UserId, toId: UserId | null): Promise<void> {
+export async function handOverSeats(tx: Tx, fromId: UserId, toId: UserId): Promise<void> {
   const seats = (await tx.orm.CarPassenger.where({ userId: fromId }).all()).map((seat) => ({
     gigId: gigIdSchema.parse(seat.gigId),
     carId: seat.carId,
   }));
   await tx.orm.CarPassenger.where({ userId: fromId }).deleteAll();
-  if (toId === null) {
-    return;
-  }
   const takenGigs = await visibleSeatGigs(
     tx,
     toId,

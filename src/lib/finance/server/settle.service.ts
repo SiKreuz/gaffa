@@ -1,4 +1,4 @@
-import { removedYesSayers } from "#lib/gig/server/rsvp.service.js";
+import { formerPlayers } from "#lib/gig/server/rsvp.service.js";
 import { gigIdSchema, shareIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import type { GigId, TourId, UserId } from "#lib/ids.js";
 import { now } from "#lib/server/clock.js";
@@ -89,12 +89,12 @@ async function playedGigs(
   stops: readonly Stop[],
   played: SettleInput["played"],
 ): Promise<PlayedGig[] | undefined> {
-  const [members, removed] = await Promise.all([
+  const [members, former] = await Promise.all([
     memberIds(
       tx,
       played.flatMap((gig) => gig.userIds),
     ),
-    removedYesSayers(
+    formerPlayers(
       tx,
       stops.map((stop) => stop.id),
     ),
@@ -103,7 +103,7 @@ async function playedGigs(
   const playedThere = (gigId: GigId, id: UserId) =>
     members.has(id) ||
     id === byId.get(gigId)?.engineerId ||
-    (removed.get(gigId) ?? []).some((person) => person.id === id);
+    (former.get(gigId) ?? []).some((person) => person.id === id);
   const valid =
     new Set(played.map((gig) => gig.gigId)).size === played.length &&
     played.every(({ gigId, userIds }) => {

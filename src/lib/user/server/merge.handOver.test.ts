@@ -18,7 +18,7 @@ import { createCar } from "#lib/travel/server/car.service.js";
 import { takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { mergeIntoAccount, removeCrewWithoutAccount } from "./merge.service";
+import { mergeIntoAccount } from "./merge.service";
 
 describe("merging hands everything over", () => {
   test("hands the gig, car seat and sleeping spot over to the account", async ({
@@ -107,39 +107,6 @@ describe("merging hands everything over", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.accommodation.spots.map((spot) => spot.guestIds)).toStrictEqual([[], [account.id]]);
-  });
-
-  test("frees the gig, car seat and sleeping spot when the entry is removed", async ({
-    db,
-    insertGig,
-  }) => {
-    const { id } = await insertGig();
-    const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
-    const van = await createCar(db, buildCarInput({ seats: null }));
-    await updateTravel(db, id, buildTravelInput({ carIds: [van], ownTravel: false }));
-    await takeSeat(db, { gigId: id, carId: van, userId: engineerId });
-    const spots = [buildLodgingInput({ guestIds: [engineerId] })];
-    await updateAccommodation(db, id, buildAccommodationInput({ spots }));
-
-    await removeCrewWithoutAccount(db, engineerId);
-    const gig = await getGig(db, id);
-
-    expect(gig?.tech.soundEngineer).toBeNull();
-    expect(gig?.travel.passengers).toStrictEqual([]);
-    expect(gig?.accommodation.spots[0]?.guestIds).toStrictEqual([]);
-  });
-
-  test("clears the engineer's fixed share when the entry is removed", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-    const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
-    await setEngineerShare(db, id, 200);
-
-    await removeCrewWithoutAccount(db, engineerId);
-    const gig = await getGig(db, id);
-
-    expect(gig?.engineerShare).toBeNull();
   });
 
   test("keeps the engineer's fixed share when merged into their account", async ({
