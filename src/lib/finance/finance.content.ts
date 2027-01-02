@@ -35,6 +35,15 @@ export default {
       de: "Gespeichert. Betrag, Datum, Kategorie oder Richtung haben sich geändert, darum ist der Haken „In EÜR“ entfernt.",
       en: "Saved. The amount, date, category or direction changed, so the “In the books” check was removed.",
     }),
+    result: t({ de: "Ergebnis", en: "Result" }),
+    expected: t({ de: "Geplant", en: "Planned" }),
+    actual: t({ de: "Tatsächlich", en: "Actual" }),
+    difference: t({ de: "Differenz", en: "Difference" }),
+    versusPlan: insert(
+      t({ de: "{{difference}} gegenüber Plan", en: "{{difference}} against the plan" }),
+    ),
+    noEntries: t({ de: "Noch keine Buchungen", en: "No entries yet" }),
+    planned: insert(t({ de: "Geplant {{amount}}", en: "Planned {{amount}}" })),
     settle: t({ de: "Abrechnen", en: "Settle" }),
     bandCut: t({ de: "Bandanteil", en: "Band cut" }),
     shortfall: insert(

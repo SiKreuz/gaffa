@@ -480,7 +480,6 @@
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getAllByText(/^€836\.30$/u)[0]).toBeVisible();
     await expect(canvas.getByText(String(en.versusPlan({ difference: "+€178.30" })))).toBeVisible();
-    await expect(canvas.getByRole("columnheader", { name: en.actual })).toBeVisible();
   }}
 />
 

@@ -11,18 +11,11 @@ export default {
   content: {
     title: commonContent.content.settlement,
     categories: enumsContent.content.ledgerCategory,
-    result: t({ de: "Ergebnis", en: "Result" }),
-    versusPlan: insert(
-      t({ de: "{{difference}} gegenüber Plan", en: "{{difference}} against the plan" }),
-    ),
-    caption: t({ de: "Geplant und tatsächlich", en: "Planned and actual" }),
-    position: t({ de: "Position", en: "Item" }),
-    expected: t({ de: "Geplant", en: "Planned" }),
-    actual: t({ de: "Tatsächlich", en: "Actual" }),
-    difference: t({ de: "Differenz", en: "Difference" }),
+    result: financeContent.content.result,
+    versusPlan: financeContent.content.versusPlan,
     entries: t({ de: "Buchungen", en: "Entries" }),
-    noEntries: t({ de: "Noch keine Buchungen", en: "No entries yet" }),
-    planned: insert(t({ de: "Geplant {{amount}}", en: "Planned {{amount}}" })),
+    noEntries: financeContent.content.noEntries,
+    planned: financeContent.content.planned,
     bookedCleared: financeContent.content.bookedCleared,
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),

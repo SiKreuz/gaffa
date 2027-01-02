@@ -42,6 +42,24 @@ export const scopedEntrySchema = ledgerEntrySchema.extend({ scope: entryScopeSch
 
 export type ScopedEntry = z.output<typeof scopedEntrySchema>;
 
+const comparisonSchema = z.object({
+  lines: z.array(
+    z.object({
+      key: z.enum(ledgerCategories).exclude(["buyout"]),
+      expected: z.number().nullable(),
+      actual: z.number(),
+      difference: z.number(),
+    }),
+  ),
+  result: z.object({
+    expected: z.number().nullable(),
+    actual: z.number(),
+    difference: z.number().nullable(),
+  }),
+});
+
+export type Comparison = z.output<typeof comparisonSchema>;
+
 const bookedSchema = ledgerEntrySchema.pick({ direction: true, category: true, amount: true });
 
 export const shareSchema = z.object({
