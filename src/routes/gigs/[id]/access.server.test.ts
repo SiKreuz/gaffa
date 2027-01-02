@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { createAttachment } from "#lib/attachment/server/attachment.service.js";
 import { addEntry } from "#lib/finance/server/ledger.service.js";
 import { updateHospitality } from "#lib/hospitality/server/hospitality.service.js";
+import { inDays } from "#lib/server/crewTesting.js";
 import { actor, buildExpenseInput } from "#lib/server/financeTesting.js";
 import { invoiceFile } from "#lib/server/invoiceTesting.js";
 import { test } from "#lib/server/routeTesting.js";
@@ -75,7 +76,7 @@ describe("gig page", () => {
     insertMember,
     insertCrew,
   }) => {
-    const { id } = await insertGig();
+    const { id } = await insertGig({ date: inDays(7) });
     const crew = await insertCrew();
     const [viewer, booking] = [await insertMember(), await insertMember("booking")];
     const open = (as: typeof viewer.id) => visit({ route: "/gigs/[id]", params: { id }, as }, load);
@@ -87,9 +88,15 @@ describe("gig page", () => {
       gig: { id },
       checklist: null,
       crew: [],
+      crewReplies: [],
       setlistSources: [],
     });
-    expect(asBooking.result).toMatchObject({ view: "band", gig: { id }, crew: [{ id: crew.id }] });
+    expect(asBooking.result).toMatchObject({
+      view: "band",
+      gig: { id },
+      crew: [{ id: crew.id }],
+      crewReplies: [{ id: crew.id, answer: null }],
+    });
     expect(asBooking.result).not.toMatchObject({ checklist: null });
   });
 });

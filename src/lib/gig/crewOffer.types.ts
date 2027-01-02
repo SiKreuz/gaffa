@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { rsvpAnswers } from "#lib/enums.js";
+import { userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 
 import { crewGigSummarySchema } from "./crewGig.types";
@@ -34,6 +35,14 @@ export const unneededGigSchema = crewOfferSchema.pick({
 });
 
 export type UnneededGig = z.output<typeof unneededGigSchema>;
+
+export const crewReplySchema = z.object({
+  id: userIdSchema,
+  name: z.string(),
+  answer: crewAnswerSchema,
+});
+
+export type CrewReply = z.output<typeof crewReplySchema>;
 
 export type CrewGigLists = {
   gigs: CrewGigSummary[];

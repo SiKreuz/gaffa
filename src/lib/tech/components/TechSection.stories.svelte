@@ -11,6 +11,7 @@
 
   const engineer = buildMember();
   const second = buildMember();
+  const silent = buildMember();
   const drums = buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" });
   const filled = buildGigTech({
     soundEngineers: [engineer],
@@ -34,6 +35,38 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.soundEngineerOpen)).toBeVisible();
     await expect(canvas.getByText(new RegExp(`${de.techRider}\\s+${de.open}`))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Who can, who can't and who hasn't answered"
+  args={{
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+      { ...silent, answer: null },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    const shown = canvas.getAllByRole("term").map((term) => term.textContent.trim());
+    await expect(shown).toStrictEqual([de.reply.yes, de.reply.none, de.reply.no]);
+    await expect(canvas.getByText(second.name)).toBeVisible();
+    await expect(canvas.getByText(silent.name)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="A picked engineer can't after all"
+  args={{
+    tech: filled,
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.reply.no)).toBeVisible();
+    await expect(canvas.queryByText(second.name)).toBeNull();
   }}
 />
 

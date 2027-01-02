@@ -9,7 +9,7 @@
   import QuickCreateForm from "./QuickCreateForm.svelte";
   import type { QuickCreateField } from "./QuickCreateForm.svelte";
 
-  type Entity = { id: Id; name: string; city?: string };
+  type Entity = { id: Id; name: string; city?: string; detail?: string };
 
   let {
     entities,
@@ -59,7 +59,7 @@
       .map((entity) => ({
         value: entity.id,
         label: entity.name,
-        detail: entity.city === "" ? undefined : entity.city,
+        detail: entity.detail ?? (entity.city === "" ? undefined : entity.city),
       })),
   );
 

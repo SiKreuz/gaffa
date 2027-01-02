@@ -1,6 +1,8 @@
 <script lang="ts">
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import type { ControlVariants } from "@gaffa/ui/control.js";
+  import Fact from "@gaffa/ui/Fact.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -14,10 +16,13 @@
   import { backlineProviders } from "#lib/enums.js";
   import type { BacklineProvider } from "#lib/enums.js";
   import { maxLength } from "#lib/forms.js";
+  import type { CrewReply } from "#lib/gig/crewOffer.types.js";
+  import { useFormat } from "#lib/i18n/context.js";
+  import type { UserId } from "#lib/ids.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { withSoundEngineers } from "../tech";
+  import { soundEngineerOpen, withSoundEngineers } from "../tech";
   import { techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
   import EngineerPicker from "./EngineerPicker.svelte";
@@ -25,11 +30,13 @@
   let {
     tech,
     crew,
+    replies = [],
     errors,
     editing = $bindable(false),
   }: {
     tech: GigTech;
     crew: Member[];
+    replies?: CrewReply[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
@@ -37,6 +44,7 @@
   type BacklineItemInput = Omit<BacklineItem, "id">;
 
   const content = useIntlayer("TechSection");
+  const format = useFormat();
 
   const blank = (): BacklineItemInput => ({ name: "", provider: "unclear", note: "" });
   const tone: Record<BacklineProvider, string> = {
@@ -54,6 +62,21 @@
     headliner: "accent",
   };
   const engineers = $derived(withSoundEngineers(crew, tech.soundEngineers));
+  const replyGroups = $derived(
+    (
+      [
+        ["yes", "yes"],
+        ["none", null],
+        ["no", "no"],
+      ] as const
+    )
+      .map(([key, answer]) => ({
+        key,
+        names: replies.filter((reply) => reply.answer === answer).map((reply) => reply.name),
+      }))
+      .filter(({ names }) => names.length > 0),
+  );
+  const cant = (id: UserId) => replies.some((reply) => reply.id === id && reply.answer === "no");
   const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
 
@@ -66,6 +89,9 @@
           <div class="flex flex-col">
             <span class="text-sm font-semibold">{engineer.name}</span>
             <span class="text-xs text-muted">{$content.soundEngineer}</span>
+            {#if cant(engineer.id)}
+              <span class="text-xs font-medium text-danger">{$content.reply.no}</span>
+            {/if}
           </div>
         </div>
       {:else}
@@ -78,6 +104,13 @@
           {/if}
         </span>
       {/each}
+      {#if soundEngineerOpen(tech) && replyGroups.length > 0}
+        <FactList>
+          {#each replyGroups as { key, names } (key)}
+            <Fact label={$content.reply[key]}>{format.list(names)}</Fact>
+          {/each}
+        </FactList>
+      {/if}
       {#if tech.backline.length > 0}
         <div class="flex flex-wrap gap-2">
           {#each tech.backline as item (item.id)}
@@ -143,6 +176,7 @@
           crew={engineers}
           picked={tech.soundEngineers.map((engineer) => engineer.id)}
           houseEngineer={tech.houseEngineer}
+          {replies}
         />
       </Field>
     </div>

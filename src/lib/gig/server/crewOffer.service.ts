@@ -1,14 +1,21 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
 import type { RsvpAnswer } from "#lib/enums.js";
-import { userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
-import { isCrew } from "#lib/user/server/user.service.js";
+import { isCrew, listCrewWithAccount } from "#lib/user/server/user.service.js";
 
-import type { CrewGigLists, CrewOffer, CrewOfGig, CrewView, UnneededGig } from "../crewOffer.types";
+import { crewReplySchema } from "../crewOffer.types";
+import type {
+  CrewGigLists,
+  CrewOffer,
+  CrewOfGig,
+  CrewReply,
+  CrewView,
+  UnneededGig,
+} from "../crewOffer.types";
 import { byDateAndTitle } from "../gig";
 import { isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { toCrewOffer, toUnneededGig } from "./crewOffer.mapper";
@@ -77,11 +84,24 @@ export async function crewGigLists(db: Reader, userId: UserId): Promise<CrewGigL
   return { gigs, offers, unneeded };
 }
 
-export type CrewAnswer = { userId: UserId; answer: RsvpAnswer };
-
-export async function listCrewAnswers(db: Reader, gigId: GigId): Promise<CrewAnswer[]> {
-  const rows = await db.orm.CrewAnswer.where({ gigId }).select("userId", "answer").all();
-  return rows.map(({ userId, answer }) => ({ userId: userIdSchema.parse(userId), answer }));
+export async function listCrewReplies(
+  db: Reader,
+  gigId: GigId,
+  today = currentDay(),
+): Promise<CrewReply[]> {
+  const gig = await answerableGigs(db, today)
+    .where({ id: gigId })
+    .select("id")
+    .include("crewAnswers", (given) => given.select("userId", "answer"))
+    .first();
+  if (gig === null) {
+    return [];
+  }
+  const answers = new Map(gig.crewAnswers.map(({ userId, answer }) => [userId, answer]));
+  const crew = await listCrewWithAccount(db);
+  return crew.map(({ id, name }) =>
+    crewReplySchema.parse({ id, name, answer: answers.get(id) ?? null }),
+  );
 }
 
 export async function ownCrewAnswer(

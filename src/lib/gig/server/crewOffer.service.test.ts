@@ -1,16 +1,17 @@
 import { assert, describe, expect } from "vitest";
 
 import { currentDay } from "#lib/server/clock.js";
-import { inDays, sayAvailable } from "#lib/server/crewTesting.js";
+import { inDays, sayAvailable, storedCrewAnswers } from "#lib/server/crewTesting.js";
 import { addGigEngineer } from "#lib/server/engineerTesting.js";
-import { buildTechInput, test } from "#lib/server/testing.js";
+import { buildTechInput, test, userClaims } from "#lib/server/testing.js";
+import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import {
   answerAsCrew,
   crewView,
   getCrewOffer,
-  listCrewAnswers,
+  listCrewReplies,
   listCrewOffers,
   listUnneededGigs,
   ownCrewAnswer,
@@ -134,6 +135,37 @@ describe("gigs that don't need someone who was available", () => {
   });
 });
 
+describe("the replies booking sees", () => {
+  test("list everyone in the crew who can sign in, answered or not", async ({
+    db,
+    insertGig,
+    insertCrew,
+    insertUser,
+  }) => {
+    const { id } = await insertGig({ date: inDays(7) });
+    const [available, silent] = [await insertCrew(), await insertCrew()];
+    await insertUser();
+    await createCrewWithoutAccount(db, userClaims().name);
+    await sayAvailable(db, id, available.id);
+
+    const replies = await listCrewReplies(db, id);
+
+    expect(new Map(replies.map((reply) => [reply.id, reply.answer]))).toStrictEqual(
+      new Map([
+        [available.id, "yes"],
+        [silent.id, null],
+      ]),
+    );
+  });
+
+  test("are empty once the gig takes no more answers", async ({ db, insertGig, insertCrew }) => {
+    const { id } = await insertGig({ date: inDays(-1) });
+    await insertCrew();
+
+    expect(await listCrewReplies(db, id)).toStrictEqual([]);
+  });
+});
+
 describe("answering as crew", () => {
   test("replaces the earlier answer and touches nothing else on the gig", async ({
     db,
@@ -149,7 +181,7 @@ describe("answering as crew", () => {
     const answered = await answerAsCrew(db, { ...own, answer: "yes" });
 
     expect(answered).toBe("answered");
-    expect(await listCrewAnswers(db, id)).toStrictEqual([{ userId: crew.id, answer: "yes" }]);
+    expect(await storedCrewAnswers(db, id)).toStrictEqual([{ userId: crew.id, answer: "yes" }]);
     expect(await getGig(db, id)).toStrictEqual(before);
   });
 
@@ -160,7 +192,7 @@ describe("answering as crew", () => {
     const answered = await answerAsCrew(db, { gigId: id, userId: member.id, answer: "yes" });
 
     expect(answered).toBe("notFound");
-    expect(await listCrewAnswers(db, id)).toStrictEqual([]);
+    expect(await storedCrewAnswers(db, id)).toStrictEqual([]);
   });
 
   test("lets a picked engineer say they can't, without taking them off", async ({

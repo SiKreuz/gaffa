@@ -4,6 +4,7 @@ import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { hasAccommodation, unplacedMembers } from "#lib/hospitality/accommodation.js";
 import { comingIds } from "#lib/rsvp/roster.js";
+import { soundEngineerOpen } from "#lib/tech/tech.js";
 
 import { checkSectionSchema, linkedChecks } from "./checklist.types";
 import type {
@@ -51,7 +52,7 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     invoiceStatus: gig.deal.invoiceStatus,
     gemaReported: gig.deal.gemaReported,
     hasHouseContact: gig.contacts.some((link) => link.roles.includes(houseContactRole)),
-    hasSoundEngineer: gig.tech.soundEngineers.length > 0 || gig.tech.houseEngineer,
+    hasSoundEngineer: !soundEngineerOpen(gig.tech),
     hasGetIn: hasStart(gig, "getin"),
     hasShowStart: hasStart(gig, "show"),
     songCount,

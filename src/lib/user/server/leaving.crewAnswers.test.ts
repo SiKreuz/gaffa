@@ -1,9 +1,9 @@
 import { describe, expect } from "vitest";
 
-import { answerAsCrew, listCrewAnswers } from "#lib/gig/server/crewOffer.service.js";
+import { answerAsCrew } from "#lib/gig/server/crewOffer.service.js";
 import type { UserId } from "#lib/ids.js";
 import { currentDay } from "#lib/server/clock.js";
-import { inDays, sayAvailable } from "#lib/server/crewTesting.js";
+import { inDays, sayAvailable, storedCrewAnswers } from "#lib/server/crewTesting.js";
 import type { Db } from "#lib/server/db.js";
 import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { test, userClaims } from "#lib/server/testing.js";
@@ -44,8 +44,8 @@ describe("the answers of a sound engineer", () => {
 
       await leave(db, admin.id, crew.id, currentDay().add({ days: 3 }));
 
-      expect(await listCrewAnswers(db, played.id)).toHaveLength(2);
-      expect(await listCrewAnswers(db, upcoming.id)).toStrictEqual([
+      expect(await storedCrewAnswers(db, played.id)).toHaveLength(2);
+      expect(await storedCrewAnswers(db, upcoming.id)).toStrictEqual([
         { userId: other.id, answer: "yes" },
       ]);
     },
@@ -61,7 +61,7 @@ describe("the answers of a sound engineer", () => {
 
       await leave(db, admin.id, crew.id, currentDay());
 
-      const answers = await listCrewAnswers(db, id);
+      const answers = await storedCrewAnswers(db, id);
 
       expect(answers.map(({ answer }) => answer)).toStrictEqual(keptWhilePicked);
     },
@@ -81,6 +81,6 @@ describe("the answers of a sound engineer", () => {
     const merged = await mergeIntoAccount(db, { engineerId, accountId: account.id });
 
     expect(merged).toBe(true);
-    expect(await listCrewAnswers(db, id)).toStrictEqual([{ userId: account.id, answer: "yes" }]);
+    expect(await storedCrewAnswers(db, id)).toStrictEqual([{ userId: account.id, answer: "yes" }]);
   });
 });

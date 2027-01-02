@@ -18,7 +18,8 @@
   const label = faker.lorem.words(2);
   const assigned = buildMember();
   const second = buildMember();
-  const crew = [assigned, second];
+  const available = buildMember();
+  const crew = [assigned, second, available];
   const typed = faker.person.fullName();
   const createdId = fakeId("user");
 
@@ -68,6 +69,28 @@
     await expect(picked).toHaveTextContent(assigned.name);
     await expect(picked).toHaveTextContent(second.name);
     await expect(posted(canvasElement, "soundEngineers")).toEqual([assigned.id, second.id]);
+  }}
+/>
+
+<Story
+  name="Puts who is available first and marks who can't"
+  template={field}
+  args={{
+    picked: [assigned.id],
+    replies: [
+      { ...assigned, answer: "no" },
+      { ...available, answer: "yes" },
+    ],
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("list", { name: de.picked })).toHaveTextContent(
+      `${assigned.name} · ${de.reply.no}`,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    const options = canvas.getAllByRole("option").map((option) => option.textContent);
+    await expect(options[1]).toContain(available.name);
+    await expect(options[1]).toContain(de.reply.yes);
+    await expect(options[2]).toContain(second.name);
   }}
 />
 

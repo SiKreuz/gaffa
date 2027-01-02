@@ -14,6 +14,11 @@ export default {
     }),
     picked: t({ de: "Ausgewählte Tontechnik", en: "Picked sound engineers" }),
     removePerson: insert(t({ de: "{{name}} entfernen", en: "Remove {{name}}" })),
+    reply: {
+      yes: techContent.content.available,
+      no: techContent.content.unavailable,
+      none: techContent.content.noAnswer,
+    },
     search: t({ de: "Tontechnik suchen …", en: "Search sound engineers …" }),
     empty: t({ de: "Niemand gefunden.", en: "Nobody found." }),
     title: t({ de: "Tontechnik wählen", en: "Choose a sound engineer" }),

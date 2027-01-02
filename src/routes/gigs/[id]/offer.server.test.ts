@@ -2,11 +2,10 @@ import { getIntlayer } from "intlayer";
 import { describe, expect } from "vitest";
 
 import { createAttachment } from "#lib/attachment/server/attachment.service.js";
-import { listCrewAnswers } from "#lib/gig/server/crewOffer.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
 import type { GigId, UserId } from "#lib/ids.js";
-import { inDays } from "#lib/server/crewTesting.js";
+import { inDays, storedCrewAnswers } from "#lib/server/crewTesting.js";
 import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { invoiceFile } from "#lib/server/invoiceTesting.js";
 import { test } from "#lib/server/routeTesting.js";
@@ -72,7 +71,7 @@ describe("an open offer", () => {
     const visited = await visit(answer(id, crew.id, form), gigActions.crewAnswer);
 
     expect(visited.status).toBe(200);
-    expect(await listCrewAnswers(db, id)).toStrictEqual([{ userId: crew.id, answer: "no" }]);
+    expect(await storedCrewAnswers(db, id)).toStrictEqual([{ userId: crew.id, answer: "no" }]);
   });
 
   test.for([

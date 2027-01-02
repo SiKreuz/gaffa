@@ -126,6 +126,14 @@ export async function listMembers(db: Reader): Promise<Member[]> {
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
+export async function listCrewWithAccount(db: Reader): Promise<Pick<Member, "id" | "name">[]> {
+  const users = await db.orm.User.where({ crew: true })
+    .where((user) => user.subject.isNotNull())
+    .select("id", "name")
+    .all();
+  return users.map(({ id, name }) => ({ id: userIdSchema.parse(id), name })).toSorted(byName);
+}
+
 export async function listCrew(db: Reader): Promise<Member[]> {
   const users = await db.orm.User.where({ crew: true })
     .select("id", "name", "email", "avatarUpdatedAt")

@@ -12,6 +12,11 @@ export default {
     title: commonContent.content.tech,
     houseEngineer: techContent.content.houseEngineer,
     soundEngineerOpen: t({ de: "Tontechnik offen", en: "Sound engineer open" }),
+    reply: {
+      yes: techContent.content.available,
+      none: techContent.content.noAnswer,
+      no: techContent.content.unavailable,
+    },
     backlineProvider: enumsContent.content.backlineProvider,
     techRider: t({ de: "Techrider", en: "Tech rider" }),
     sent: t({ de: "verschickt", en: "sent" }),
