@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import NotSavedNotice from "#lib/components/NotSavedNotice.svelte";
   import Sidebar from "#lib/components/Sidebar.svelte";
   import SkipLink from "#lib/components/SkipLink.svelte";
   import TabBar from "#lib/components/TabBar.svelte";
@@ -53,4 +54,6 @@
       <TabBar overdue={data.overdueTasks} dueFollowUps={data.dueFollowUps} />
     </div>
   {/if}
+
+  <NotSavedNotice />
 </LocaleProvider>

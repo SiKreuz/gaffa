@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- the one place that wraps it (ADR-0054)
 import { enhance as enhanceForm } from "$app/forms";
 import type { ActionResult, SubmitFunction } from "$app/forms";
 import type { Attachment } from "svelte/attachments";
@@ -6,7 +7,7 @@ export type SaveFailure = { reason: string | null };
 
 export type SaveOptions = {
   repeat?: boolean;
-  onfailure?: (failure: SaveFailure | null) => void;
+  onfailure?: ((failure: SaveFailure | null) => void) | null;
 };
 
 type Submission = Parameters<SubmitFunction>[0];
@@ -68,9 +69,26 @@ export function guarded(
   };
 }
 
+export class NotSavedEvent extends Event {
+  static readonly type = "notsaved";
+
+  readonly failure: SaveFailure;
+
+  constructor(failure: SaveFailure) {
+    super(NotSavedEvent.type);
+    this.failure = failure;
+  }
+}
+
+function announce(failure: SaveFailure | null) {
+  if (failure) {
+    document.dispatchEvent(new NotSavedEvent(failure));
+  }
+}
+
 export function enhance(
   submit?: SubmitFunction,
-  options: SaveOptions = {},
+  { repeat, onfailure = announce }: SaveOptions = {},
 ): Attachment<HTMLFormElement> {
-  return enhanceForm(guarded(submit, options));
+  return enhanceForm(guarded(submit, { repeat, onfailure }));
 }
